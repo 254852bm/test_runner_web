@@ -1,0 +1,17 @@
+[Unit]
+Description=Expire and clean isolated TestRun public demo sessions
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/root/project_git
+EnvironmentFile=/etc/testrun-demo.env
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+ExecStart=/root/project_git/venv/bin/python /root/project_git/scripts/cleanup_demo_sessions.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/testrun-demo
