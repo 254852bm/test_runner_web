@@ -1,4 +1,4 @@
-"Fail-closed route restrictions and bounded uploads for the isolated public demo deployment."""
+"""Fail-closed route restrictions and bounded uploads for the isolated public demo deployment."""
 
 _BLOCKED_PATH_PREFIXES = (
     "/admin", "/api", "/support", "/tg-webhook",
