@@ -84,8 +84,15 @@
             <h2>Попробуйте организовать тестирование в TestRun</h2>
             <p class="landing-quiet mb-3">Создайте аккаунт, добавьте первый проект и проведите свой первый тестовый прогон.</p>
             <div class="landing-cta mt-0">
+                {% if config.get('DEMO_MODE') %}
+                <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta mt-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success btn-lg">Начать демо</button>
+                </form>
+                {% else %}
                 <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg">Попробовать бесплатно</a>
                 <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">У меня уже есть аккаунт</a>
+                {% endif %}
             </div>
         </div>
     </section>
