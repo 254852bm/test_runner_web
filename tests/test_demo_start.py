@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 import pytest
+from flask import session
 from flask_wtf.csrf import generate_csrf
 
 from app import create_app, db
@@ -26,10 +27,13 @@ def demo_app(tmp_path):
 
 
 def _start_demo(client):
-    with client:
-        client.get("/")  # establish a request context and session cookie
+    app = client.application
+    with app.test_request_context("/"):
         csrf = generate_csrf()
-        return client.post("/demo/start", data={"csrf_token": csrf}, follow_redirects=False)
+        raw_session_token = session["_csrf_token"]
+    with client.session_transaction() as client_session:
+        client_session["_csrf_token"] = raw_session_token
+    return client.post("/demo/start", data={"csrf_token": csrf}, follow_redirects=False)
 
 
 def test_two_visitors_receive_separate_demo_workspaces(demo_app):
