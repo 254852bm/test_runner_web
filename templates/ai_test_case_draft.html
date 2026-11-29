@@ -11,7 +11,13 @@
             <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-outline-secondary">← Назад к проекту</a>
         </div>
 
-        {% if not ai_enabled %}
+        {% if config.get('DEMO_MODE') %}
+            <div class="alert alert-info" role="status">
+                Ознакомительный режим: здесь можно посмотреть, как устроено создание тест-кейса с ИИ.
+                В публичном демо генерация и сохранение AI-черновиков отключены. В рабочем аккаунте
+                для запросов используется собственный ключ AI-провайдера и отдельное подтверждение каждого платного запроса.
+            </div>
+        {% elif not ai_enabled %}
             <div class="alert alert-info" role="status">
                 Интерфейс подготовлен, но генерация пока отключена. Она станет доступна после настройки провайдера и отдельного включения функции.
             </div>
@@ -19,6 +25,7 @@
             <div class="alert alert-warning" role="status">Для работы ИИ подключите собственный ключ в <a href="{{ url_for('ai_credentials.settings') }}">настройках AI</a>. Подключение ключа само по себе не запускает запрос.</div>
         {% endif %}
 
+        {% if not config.get('DEMO_MODE') %}
         <div class="card mb-4">
             <div class="card-body">
                 <form method="POST" action="{{ url_for('ai.test_case_draft', project_id=project.id) }}">
@@ -136,10 +143,11 @@
                 </div>
             </form>
         {% endif %}
+        {% endif %}
     </div>
 </div>
 
-{% if draft %}
+{% if draft and not config.get('DEMO_MODE') %}
 <script>
 (function () {
     const container = document.getElementById('ai-draft-steps');
