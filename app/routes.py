@@ -1984,12 +1984,15 @@ def run_tests(project_id):
                     if len(uploads) > 5:
                         raise ValueError(f'Для шага {index + 1} можно прикрепить не более 5 изображений.')
 
+                    demo_mode = current_app.config.get('DEMO_MODE', False)
+                    max_screenshot_bytes = 2 * 1024 * 1024 if demo_mode else 5 * 1024 * 1024
                     for upload in uploads:
-                        data = upload.read(5 * 1024 * 1024 + 1)
+                        data = upload.read(max_screenshot_bytes + 1)
                         if not data:
                             continue
-                        if len(data) > 5 * 1024 * 1024:
-                            raise ValueError('Размер одного изображения не должен превышать 5 МБ.')
+                        if len(data) > max_screenshot_bytes:
+                            limit_mb = max_screenshot_bytes // (1024 * 1024)
+                            raise ValueError(f'Размер одного изображения не должен превышать {limit_mb} МБ.')
                         if data.startswith(b'\xff\xd8\xff'):
                             image_type = 'jpeg'
                         elif data.startswith(b'\x89PNG\r\n\x1a\n'):
