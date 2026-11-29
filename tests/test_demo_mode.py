@@ -107,6 +107,20 @@ class DemoMultipartUploadGuardTests(unittest.TestCase):
         ])
         self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
 
+    def test_normal_upload_validator_uses_two_mib_limit(self):
+        from app.routes import save_uploaded_screenshots
+        from flask import Flask
+        from unittest.mock import patch
+        app = Flask(__name__)
+        app.instance_path = "/tmp/testrun-upload-limit-test"
+        oversized = FileStorage(
+            stream=BytesIO(b"x" * (2 * 1024 * 1024 + 1)),
+            filename="large.png"
+        )
+        with app.app_context(), patch("app.routes.Path.mkdir"), patch("app.routes.Path.write_bytes"):
+            with self.assertRaisesRegex(ValueError, "2 МБ"):
+                save_uploaded_screenshots([oversized], user_id=1, step_run_id=1)
+
 
 if __name__ == "__main__":
     unittest.main()
