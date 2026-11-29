@@ -17,8 +17,7 @@ class DemoModeRouteGuardTests(unittest.TestCase):
             ("api.api_run", "/run"),
             ("support.new_ticket", "/support/new"),
             ("support_bot.webhook", "/tg-webhook/secret"),
-            ("ai.test_case_draft", "/project/1/ai-draft"),
-            ("automation_ai.automation_test_draft", "/project/1/test/1/automation-ai"),
+            ("ai.save_ai_test_case_draft", "/project/1/ai-draft/save"),
             ("ai_credentials.settings", "/settings/ai-credentials"),
             ("auth.register", "/auth/register"),
             ("auth.change_password", "/auth/change-password"),
@@ -37,10 +36,22 @@ class DemoModeRouteGuardTests(unittest.TestCase):
             ("main.run_tests", "/project/12/run"),
             ("auth.login", "/auth/login"),
             ("auth.logout", "/auth/logout"),
+            ("ai.test_case_draft", "/project/12/ai-draft"),
+            ("automation_ai.automation_test_draft", "/project/12/test/34/automation-draft"),
         ]
         for endpoint, path in allowed:
             with self.subTest(endpoint=endpoint, path=path):
-                self.assertFalse(demo_request_is_blocked(endpoint, path))
+                self.assertFalse(demo_request_is_blocked(endpoint, path, "GET"))
+
+    def test_blocks_ai_generation_and_saving_posts(self):
+        blocked_posts = [
+            ("ai.test_case_draft", "/project/12/ai-draft"),
+            ("ai.save_ai_test_case_draft", "/project/12/ai-draft/save"),
+            ("automation_ai.automation_test_draft", "/project/12/test/34/automation-draft"),
+        ]
+        for endpoint, path in blocked_posts:
+            with self.subTest(endpoint=endpoint, path=path):
+                self.assertTrue(demo_request_is_blocked(endpoint, path, "POST"))
 
 
 class DemoMultipartUploadGuardTests(unittest.TestCase):
