@@ -7,7 +7,7 @@ Uploaded files are removed only after the database transaction commits.
 
 from pathlib import Path
 
-from sqlalchemy import or_
+from sqlalchemy import false, or_
 
 from app import db
 from app.models import (
@@ -35,7 +35,7 @@ def delete_demo_user(user_id, upload_dir):
     if project_ids:
         case_query = case_query.filter(TestCase.project_id.in_(project_ids))
     else:
-        case_query = case_query.filter(db.false())
+        case_query = case_query.filter(false())
     case_ids = [value for (value,) in case_query.all()]
 
     run_filter = [TestRun.user_id == user_id]
