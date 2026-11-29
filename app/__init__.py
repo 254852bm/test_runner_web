@@ -49,6 +49,21 @@ def create_app(test_config=None):
         if not app.config.get('TESTING') and len(str(app.config.get('SECRET_KEY') or '')) < 32:
             raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
 
+        trusted_proxy_count = app.config.get('DEMO_TRUSTED_PROXY_COUNT', os.getenv('DEMO_TRUSTED_PROXY_COUNT', '0'))
+        try:
+            trusted_proxy_count = int(trusted_proxy_count)
+        except (TypeError, ValueError):
+            trusted_proxy_count = 0
+        if not app.config.get('TESTING') and not 1 <= trusted_proxy_count <= 3:
+            raise RuntimeError('DEMO_MODE requires DEMO_TRUSTED_PROXY_COUNT between 1 and 3')
+        if not app.config.get('TESTING'):
+            from werkzeug.middleware.proxy_fix import ProxyFix
+            app.wsgi_app = ProxyFix(
+                app.wsgi_app,
+                x_for=trusted_proxy_count,
+                x_proto=trusted_proxy_count,
+            )
+
         # Require a known production database path so a misconfigured demo
         # service cannot accidentally open the live database or its storage.
         from pathlib import Path
