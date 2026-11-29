@@ -150,7 +150,7 @@ def create_app(test_config=None):
         @app.before_request
         def restrict_public_demo_routes():
             endpoint = request.endpoint
-            if demo_request_is_blocked(endpoint, request.path):
+            if demo_request_is_blocked(endpoint, request.path, request.method):
                 abort(404)
             # Only small screenshot uploads on a test-run submission are allowed.
             # Other upload endpoints remain unavailable in the public demo.
