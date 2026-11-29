@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TestRun public demo cleanup periodically
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+Unit=testrun-demo-cleanup.service
+
+[Install]
+WantedBy=timers.target
