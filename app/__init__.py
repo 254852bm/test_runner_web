@@ -131,6 +131,7 @@ def create_app(test_config=None):
     from .ai.credential_routes import ai_credentials_bp
     app.register_blueprint(ai_credentials_bp)
     app.config.setdefault('AI_CREDENTIAL_ENCRYPTION_KEY', os.getenv('AI_CREDENTIAL_ENCRYPTION_KEY', ''))
+    app.config.setdefault('PUBLIC_DEMO_URL', os.getenv('PUBLIC_DEMO_URL', ''))
 
     if app.config.get('DEMO_MODE', False):
         from .demo_routes import demo_bp
