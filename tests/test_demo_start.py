@@ -47,6 +47,12 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
 
     assert first_response.status_code == 302
     assert second_response.status_code == 302
+    with first.session_transaction() as first_session:
+        assert "_user_id" in first_session, dict(first_session)
+        assert "demo_token" in first_session, dict(first_session)
+    with second.session_transaction() as second_session:
+        assert "_user_id" in second_session, dict(second_session)
+        assert "demo_token" in second_session, dict(second_session)
 
     with demo_app.app_context():
         assert User.query.count() == 2
@@ -58,7 +64,7 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
 
     first_dashboard = first.get("/dashboard", base_url="https://localhost.local")
     second_dashboard = second.get("/dashboard", base_url="https://localhost.local")
-    assert first_dashboard.status_code == 200
+    assert first_dashboard.status_code == 200, first_dashboard.headers.get("Location")
     assert second_dashboard.status_code == 200
 
 
