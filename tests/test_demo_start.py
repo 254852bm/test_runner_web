@@ -30,9 +30,9 @@ def _start_demo(client):
     app = client.application
     with app.test_request_context("/"):
         csrf = generate_csrf()
-        raw_session_token = session["_csrf_token"]
+        raw_session_token = session["csrf_token"]
     with client.session_transaction() as client_session:
-        client_session["_csrf_token"] = raw_session_token
+        client_session["csrf_token"] = raw_session_token
     return client.post("/demo/start", data={"csrf_token": csrf}, follow_redirects=False)
 
 
