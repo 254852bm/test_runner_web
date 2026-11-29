@@ -414,6 +414,13 @@ class AICredential(db.Model):
     user = db.relationship('User', back_populates='ai_credential')
 
 
+class DemoStartAttempt(db.Model):
+    """Privacy-preserving rate-limit record for public demo starts."""
+    id = db.Column(db.Integer, primary_key=True)
+    source_hash = db.Column(db.String(64), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
 class DemoSession(db.Model):
     """Server-side lifetime record for one isolated public-demo session."""
     id = db.Column(db.Integer, primary_key=True)
