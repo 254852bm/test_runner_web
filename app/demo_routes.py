@@ -4,9 +4,9 @@ import hashlib
 import hmac
 from datetime import datetime, timedelta
 
-from flask import Blueprint, abort, current_app, flash, redirect, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
-from flask_login import login_user, logout_user
+from flask_login import login_required, login_user, logout_user
 from flask_wtf.csrf import validate_csrf, ValidationError
 from sqlalchemy import func
 
@@ -70,6 +70,15 @@ def _seed_example(user_id):
         TestStep(test_case_id=case.id, position=3, action="Нажать «Войти»", expected_result="Открывается личный кабинет"),
     ])
 
+
+
+@demo_bp.route("/demo/support-info", methods=["GET"])
+@login_required
+def support_info():
+    """Explain that support tickets are unavailable in the public demo."""
+    if not current_app.config.get("DEMO_MODE", False):
+        abort(404)
+    return render_template("demo_support_info.html")
 
 @demo_bp.route("/demo/start", methods=["POST"])
 def start():
