@@ -99,6 +99,12 @@ def delete_demo_user(user_id, upload_dir):
         if case_ids:
             dataset_ids = [value for (value,) in db.session.query(TestDataSet.id).filter(TestDataSet.test_case_id.in_(case_ids)).all()]
         if dataset_ids:
+            # Remove historical snapshots tied to demo-owned data sets before
+            # deleting rows/sets, even if an inconsistent legacy record points
+            # at a run owned by another account.
+            TestRunDataSnapshot.query.filter(
+                TestRunDataSnapshot.dataset_id.in_(dataset_ids)
+            ).delete(synchronize_session=False)
             TestDataRow.query.filter(TestDataRow.dataset_id.in_(dataset_ids)).delete(synchronize_session=False)
             TestDataColumn.query.filter(TestDataColumn.dataset_id.in_(dataset_ids)).delete(synchronize_session=False)
             TestDataSet.query.filter(TestDataSet.id.in_(dataset_ids)).delete(synchronize_session=False)
