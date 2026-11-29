@@ -32,6 +32,69 @@ def create_app(test_config=None):
     # Ограничиваем общий размер запроса с изображениями, чтобы избежать чрезмерной загрузки памяти.
     app.config['MAX_CONTENT_LENGTH'] = 30 * 1024 * 1024
     app.config.update(test_config)
+
+    if app.config.get('DEMO_MODE', False):
+        # Public demo must fail closed unless it has an explicitly separate,
+        # absolute SQLite database and an isolated instance directory.
+        from sqlalchemy.engine import make_url
+        demo_database_url = app.config.get('DEMO_DATABASE_URL')
+        if not configured_instance_path or not os.path.isabs(configured_instance_path):
+            raise RuntimeError('DEMO_MODE requires an explicit absolute INSTANCE_PATH')
+        if not demo_database_url or demo_database_url != app.config.get('SQLALCHEMY_DATABASE_URI'):
+            raise RuntimeError('DEMO_MODE requires DEMO_DATABASE_URL to match SQLALCHEMY_DATABASE_URI')
+        parsed_demo_url = make_url(demo_database_url)
+        if (parsed_demo_url.get_backend_name() != 'sqlite' or not parsed_demo_url.database
+                or not os.path.isabs(parsed_demo_url.database)):
+            raise RuntimeError('DEMO_MODE requires an absolute SQLite database path')
+        if not app.config.get('TESTING') and len(str(app.config.get('SECRET_KEY') or '')) < 32:
+            raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
+
+        trusted_proxy_count = app.config.get('DEMO_TRUSTED_PROXY_COUNT', os.getenv('DEMO_TRUSTED_PROXY_COUNT', '0'))
+        try:
+            trusted_proxy_count = int(trusted_proxy_count)
+        except (TypeError, ValueError):
+            trusted_proxy_count = 0
+        if not app.config.get('TESTING') and not 1 <= trusted_proxy_count <= 3:
+            raise RuntimeError('DEMO_MODE requires DEMO_TRUSTED_PROXY_COUNT between 1 and 3')
+        if not app.config.get('TESTING'):
+            from werkzeug.middleware.proxy_fix import ProxyFix
+            app.wsgi_app = ProxyFix(
+                app.wsgi_app,
+                x_for=trusted_proxy_count,
+                x_proto=trusted_proxy_count,
+            )
+
+        # Require a known production database path so a misconfigured demo
+        # service cannot accidentally open the live database or its storage.
+        from pathlib import Path
+        production_database_path = app.config.get('PRODUCTION_DATABASE_PATH') or os.getenv('PRODUCTION_DATABASE_PATH', '')
+        if not production_database_path or not os.path.isabs(production_database_path):
+            raise RuntimeError('DEMO_MODE requires an absolute PRODUCTION_DATABASE_PATH for isolation checks')
+        production_parent = Path(production_database_path).resolve().parent
+        demo_parent = Path(parsed_demo_url.database).resolve().parent
+        demo_instance = Path(app.instance_path).resolve()
+
+        def paths_overlap(first, second):
+            return first == second or first in second.parents or second in first.parents
+
+        if paths_overlap(demo_parent, production_parent):
+            raise RuntimeError('DEMO_MODE database storage must be separate from production storage')
+        if paths_overlap(demo_instance, production_parent):
+            raise RuntimeError('DEMO_MODE instance storage must be separate from production storage')
+
+        from datetime import timedelta
+        app.config.update(
+            MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+            # Keep Secure cookies in every real demo deployment. Flask's
+            # test client uses an in-process test transport, so allow its
+            # cookie jar to exercise the same session flow under TESTING.
+            SESSION_COOKIE_SECURE=not bool(app.config.get('TESTING', False)),
+            SESSION_COOKIE_HTTPONLY=True,
+            SESSION_COOKIE_SAMESITE='Lax',
+            PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+            SESSION_REFRESH_EACH_REQUEST=False,
+        )
+
     if not os.getenv('SECRET_KEY') or os.getenv('SECRET_KEY') == 'dev-key':
         app.logger.warning('SECRET_KEY is missing or using the development fallback')
     os.makedirs(app.instance_path, exist_ok=True)
@@ -68,6 +131,56 @@ def create_app(test_config=None):
     from .ai.credential_routes import ai_credentials_bp
     app.register_blueprint(ai_credentials_bp)
     app.config.setdefault('AI_CREDENTIAL_ENCRYPTION_KEY', os.getenv('AI_CREDENTIAL_ENCRYPTION_KEY', ''))
+
+    if app.config.get('DEMO_MODE', False):
+        from .demo_routes import demo_bp
+        app.register_blueprint(demo_bp)
+
+    # This guard is activated only by an explicitly isolated demo deployment.
+    # Production behavior is unchanged unless DEMO_MODE=True is configured.
+    if app.config.get('DEMO_MODE', False):
+        from flask import abort
+        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked, demo_upload_rejection_reason
+
+        from flask import session
+        from flask_login import current_user, logout_user
+        from .demo_sessions import get_active_demo_session
+
+        @app.before_request
+        def restrict_public_demo_routes():
+            endpoint = request.endpoint
+            if demo_request_is_blocked(endpoint, request.path):
+                abort(404)
+            # Only small screenshot uploads on a test-run submission are allowed.
+            # Other upload endpoints remain unavailable in the public demo.
+            if demo_request_has_uploads(request.files):
+                rejection = demo_upload_rejection_reason(request.files, endpoint)
+                if rejection:
+                    app.logger.warning("Public demo upload rejected: endpoint=%s reason=%s", endpoint, rejection)
+                    abort(404)
+
+            # Password-based login is not available in a public demo. Every
+            # authenticated request must carry a live, server-validated token.
+            if endpoint == 'auth.login':
+                return redirect(url_for('main.index'))
+
+            if current_user.is_authenticated:
+                raw_token = session.get('demo_token')
+                active = get_active_demo_session(raw_token)
+                if not active or str(active.user_id) != str(session.get('_user_id', '')):
+                    logout_user()
+                    session.clear()
+                    if endpoint not in {'main.index', 'demo.start'}:
+                        flash('Демо-сессия завершилась. Запустите демо ещё раз.', 'info')
+                        return redirect(url_for('main.index'))
+            elif session.get('demo_token'):
+                session.clear()
+
+        @app.after_request
+        def prevent_demo_response_caching(response):
+            response.headers['Cache-Control'] = 'no-store, private'
+            response.headers['Pragma'] = 'no-cache'
+            return response
 
     @app.context_processor
     def inject_csrf_token():

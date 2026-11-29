@@ -1,9 +1,105 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="jumbotron text-center mt-5">
-    <h1>Добро пожаловать в Тест-раннер!</h1>
-    <p class="lead">Управляй тестами, прогоняй кейсы и получай отчёты.</p>
-    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Войти</a>
-    <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">Зарегистрироваться</a>
+<style>
+    .landing-page { max-width: 1120px; margin: 0 auto 4rem; }
+    .landing-hero { padding: clamp(2rem, 6vw, 4.5rem) 0 3rem; }
+    .landing-eyebrow { color: #287653; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .82rem; }
+    .landing-title { max-width: 760px; font-size: clamp(2.2rem, 5vw, 3.65rem); line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
+    .landing-lead { max-width: 720px; font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--bs-secondary-color); line-height: 1.65; }
+    .landing-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    .landing-section { padding: 2.8rem 0; border-top: 1px solid var(--bs-border-color); }
+    .landing-section h2 { font-weight: 700; letter-spacing: -.02em; margin-bottom: .65rem; }
+    .landing-card { height: 100%; border: 1px solid var(--bs-border-color); border-radius: 1rem; padding: 1.25rem; background: var(--bs-body-bg); }
+    .landing-card h3 { font-size: 1.08rem; font-weight: 700; }
+    .landing-number { color: #287653; font-weight: 800; font-size: .9rem; }
+    .landing-quiet { color: var(--bs-secondary-color); }
+    .landing-final { border-radius: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: rgba(40, 118, 83, .08); }
+</style>
+<div class="landing-page">
+    <section class="landing-hero">
+        <div class="landing-eyebrow mb-3">TestRun · управление тестированием</div>
+        <h1 class="landing-title mb-3">Тестирование — под контролем. От тест-кейса до отчёта.</h1>
+        <p class="landing-lead">Создавайте и храните тест-кейсы, проводите ручные прогоны, фиксируйте результаты и возвращайтесь к истории проверок — в одном рабочем пространстве.</p>
+        {% if config.get('DEMO_MODE') %}
+        <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-lg">Попробовать демо</button>
+        </form>
+        <p class="small landing-quiet mt-3 mb-0">Без регистрации · 30 минут · отдельное временное пространство.</p>
+        {% else %}
+        <div class="landing-cta">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg">Попробовать бесплатно</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">Войти</a>
+        </div>
+        <p class="small landing-quiet mt-3 mb-0">Начните с собственного проекта. Никаких обязательных AI-подключений.</p>
+        {% endif %}
+    </section>
+
+    <section class="landing-section">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-4"><h2>Когда тестирование разбросано по разным местам</h2><p class="landing-quiet">Трудно быстро понять, что проверяли, что не прошло и чем закончился предыдущий запуск.</p></div>
+            <div class="col-lg-8">
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="landing-card"><h3>Тесты теряются</h3><p class="landing-quiet mb-0">Сценарии хранятся в документах, таблицах и переписках, а актуальную версию непросто найти.</p></div></div>
+                    <div class="col-md-6"><div class="landing-card"><h3>Результаты сложно сравнить</h3><p class="landing-quiet mb-0">После очередной проверки приходится восстанавливать, что запускали и какие шаги завершились ошибкой.</p></div></div>
+                    <div class="col-md-6"><div class="landing-card"><h3>Отчёт собирается вручную</h3><p class="landing-quiet mb-0">Итоги прогона приходится отдельно переносить в документ или отправлять сообщением.</p></div></div>
+                    <div class="col-md-6"><div class="landing-card"><h3>Данные для проверок повторяются</h3><p class="landing-quiet mb-0">Одни и те же сценарии приходится дублировать для разных входных значений.</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <div class="row g-4">
+            <div class="col-lg-4"><h2>TestRun собирает процесс в одном месте</h2><p class="landing-quiet">От подготовки сценария до сохранённого результата — без лишней сложности.</p></div>
+            <div class="col-lg-8"><div class="row g-3">
+                <div class="col-md-6"><div class="landing-card"><h3>Тест-кейсы и шаги</h3><p class="landing-quiet mb-0">Описывайте предусловия, действия и ожидаемые результаты, храните сценарии в проектах.</p></div></div>
+                <div class="col-md-6"><div class="landing-card"><h3>Ручные прогоны</h3><p class="landing-quiet mb-0">Отмечайте PASS, FAIL или SKIP, фиксируйте комментарии и результаты отдельных шагов.</p></div></div>
+                <div class="col-md-6"><div class="landing-card"><h3>История и версии</h3><p class="landing-quiet mb-0">Возвращайтесь к предыдущим запускам и сохраняйте контекст изменений тест-кейсов.</p></div></div>
+                <div class="col-md-6"><div class="landing-card"><h3>Отчёты и обзор</h3><p class="landing-quiet mb-0">Смотрите сводку результатов на панели и формируйте PDF-отчёты с комментариями.</p></div></div>
+                <div class="col-md-6"><div class="landing-card"><h3>Тестовые данные</h3><p class="landing-quiet mb-0">Используйте параметры и наборы значений для повторного запуска сценариев с разными данными.</p></div></div>
+                <div class="col-md-6"><div class="landing-card"><h3>Поддержка автотестов</h3><p class="landing-quiet mb-0">Используйте API для передачи результатов автоматизированных проверок.</p></div></div>
+            </div></div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <h2>Как это работает</h2><p class="landing-quiet mb-4">Три понятных шага — и результат проверки сохранён.</p>
+        <div class="row g-3">
+            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">01 · Подготовьте</div><h3>Создайте проект и тест-кейсы</h3><p class="landing-quiet mb-0">Добавьте предусловия, шаги и ожидаемые результаты.</p></div></div>
+            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">02 · Проверьте</div><h3>Запустите прогон</h3><p class="landing-quiet mb-0">Выполните шаги и отметьте фактический результат.</p></div></div>
+            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">03 · Подведите итог</div><h3>Откройте историю и отчёт</h3><p class="landing-quiet mb-0">Посмотрите статусы, комментарии и сохранённый PDF.</p></div></div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <div class="row g-4">
+            <div class="col-lg-6"><h2>Для кого TestRun</h2><p class="landing-quiet">Для QA-инженеров, ручных тестировщиков, разработчиков и небольших продуктовых команд, которым нужен понятный порядок в проверках без тяжёлого внедрения.</p></div>
+            <div class="col-lg-6"><h2>Без лишних обязательств</h2><p class="landing-quiet">Основные сценарии тестирования не требуют подключения AI. Настройка внешнего AI-провайдера — отдельная необязательная возможность; платные запросы не выполняются автоматически.</p></div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <div class="landing-final">
+            <h2>Попробуйте организовать тестирование в TestRun</h2>
+            {% if config.get('DEMO_MODE') %}
+            <p class="landing-quiet mb-3">Откройте готовое демонстрационное пространство и попробуйте основные сценарии TestRun.</p>
+            {% else %}
+            <p class="landing-quiet mb-3">Создайте аккаунт, добавьте первый проект и проведите свой первый тестовый прогон.</p>
+            {% endif %}
+            <div class="landing-cta mt-0">
+                {% if config.get('DEMO_MODE') %}
+                <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta mt-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success btn-lg">Начать демо</button>
+                </form>
+                {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg">Попробовать бесплатно</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">У меня уже есть аккаунт</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    <footer class="pt-4 small landing-quiet">TestRun — рабочее пространство для управления тестированием.</footer>
 </div>
 {% endblock %}

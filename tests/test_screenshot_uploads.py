@@ -83,11 +83,11 @@ def test_upload_rejects_non_image_and_does_not_create_file(app):
         assert not Path(app.instance_path, "step-screenshots").exists()
 
 
-def test_upload_rejects_file_over_five_megabytes(app):
+def test_upload_rejects_file_over_two_megabytes(app):
     with app.app_context():
         user, case, step, run, step_run = _user_and_step()
-        too_large = PNG_HEADER + b"x" * (5 * 1024 * 1024)
-        with pytest.raises(ValueError, match="5 МБ"):
+        too_large = PNG_HEADER + b"x" * (2 * 1024 * 1024)
+        with pytest.raises(ValueError, match="2 МБ"):
             save_uploaded_screenshots([_upload(too_large)], user.id, test_step_id=step.id)
 
 

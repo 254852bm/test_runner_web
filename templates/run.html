@@ -90,9 +90,10 @@
                     </div>
                     <div>
                         <label class="form-label">Скриншоты шага</label>
-                        <input class="form-control" type="file" name="step_screenshot_{{ loop.index0 }}[]"
+                        <input class="form-control step-screenshot-input" type="file" name="step_screenshot_{{ loop.index0 }}[]"
                                accept="image/png,image/jpeg,image/gif,image/webp" multiple>
-                        <div class="form-text">До 5 изображений на шаг, не более 5 МБ каждое. Форматы: PNG, JPEG, GIF, WEBP.</div>
+                        <div class="form-text">До 5 изображений на шаг, не более 2 МБ каждое{{ ' (до 4 МБ за отправку)' if config.get('DEMO_MODE') else '' }}. Форматы: PNG, JPEG, GIF, WEBP.</div>
+                        <div class="step-screenshot-preview d-flex flex-wrap gap-2 mt-2" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
@@ -111,6 +112,51 @@
     </div>
 </div>
 <script>
+
+document.querySelectorAll('.step-screenshot-input').forEach((input) => {
+    const preview = input.parentElement.querySelector('.step-screenshot-preview');
+
+    input.addEventListener('change', () => {
+        preview.replaceChildren();
+        Array.from(input.files || []).forEach((file, index) => {
+            const item = document.createElement('div');
+            item.className = 'border rounded p-2 d-flex flex-column align-items-center';
+            item.style.width = '124px';
+
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(file);
+            image.alt = file.name;
+            image.style.width = '100px';
+            image.style.height = '76px';
+            image.style.objectFit = 'contain';
+
+            const filename = document.createElement('span');
+            filename.className = 'small text-muted text-truncate mt-1';
+            filename.style.maxWidth = '108px';
+            filename.textContent = file.name;
+            filename.title = file.name;
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn btn-sm btn-outline-danger mt-2';
+            remove.textContent = 'Удалить';
+            remove.setAttribute('aria-label', 'Удалить скриншот ' + file.name);
+            remove.addEventListener('click', () => {
+                const transfer = new DataTransfer();
+                Array.from(input.files).forEach((currentFile, currentIndex) => {
+                    if (currentIndex !== index) transfer.items.add(currentFile);
+                });
+                input.files = transfer.files;
+                URL.revokeObjectURL(image.src);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            item.append(image, filename, remove);
+            preview.append(item);
+        });
+    });
+});
+
 async function toggleSecretRunValue(button) {
     const input = button.parentElement.querySelector('.secret-run-value');
     if (button.dataset.loading === '1') return;

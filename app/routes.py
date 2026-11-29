@@ -115,11 +115,11 @@ def save_uploaded_screenshots(uploads, user_id, step_run_id=None, test_step_id=N
 
     prepared = []
     for upload in uploads:
-        data = upload.read(5 * 1024 * 1024 + 1)
+        data = upload.read(2 * 1024 * 1024 + 1)
         if not data:
             continue
-        if len(data) > 5 * 1024 * 1024:
-            raise ValueError('Размер одного изображения не должен превышать 5 МБ.')
+        if len(data) > 2 * 1024 * 1024:
+            raise ValueError('Размер одного изображения не должен превышать 2 МБ.')
         if data[:3] == bytes([255, 216, 255]):
             image_type = 'jpeg'
         elif data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])):
@@ -664,6 +664,8 @@ def edit_test_data_column(project_id, test_id, dataset_id, column_id):
                         secret_values[new_key] = secret_values.pop(old_key)
                         row.encrypted_values_json = encrypt_secret_values(secret_values)
             except ValueError as error:
+                if current_app.config.get('DEMO_MODE', False):
+                    current_app.logger.warning('Public demo test-run validation rejected: %s', error)
                 db.session.rollback()
                 flash(str(error), 'danger')
                 return redirect(target)
@@ -1984,12 +1986,15 @@ def run_tests(project_id):
                     if len(uploads) > 5:
                         raise ValueError(f'Для шага {index + 1} можно прикрепить не более 5 изображений.')
 
+                    demo_mode = current_app.config.get('DEMO_MODE', False)
+                    max_screenshot_bytes = 2 * 1024 * 1024 if demo_mode else 5 * 1024 * 1024
                     for upload in uploads:
-                        data = upload.read(5 * 1024 * 1024 + 1)
+                        data = upload.read(max_screenshot_bytes + 1)
                         if not data:
                             continue
-                        if len(data) > 5 * 1024 * 1024:
-                            raise ValueError('Размер одного изображения не должен превышать 5 МБ.')
+                        if len(data) > max_screenshot_bytes:
+                            limit_mb = max_screenshot_bytes // (1024 * 1024)
+                            raise ValueError(f'Размер одного изображения не должен превышать {limit_mb} МБ.')
                         if data.startswith(b'\xff\xd8\xff'):
                             image_type = 'jpeg'
                         elif data.startswith(b'\x89PNG\r\n\x1a\n'):
