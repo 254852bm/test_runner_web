@@ -18,6 +18,7 @@ def demo_app(tmp_path):
         "INSTANCE_PATH": str(tmp_path / "instance"),
         "SQLALCHEMY_DATABASE_URI": database_url,
         "DEMO_DATABASE_URL": database_url,
+        "PRODUCTION_DATABASE_PATH": str(tmp_path.parent / "production.sqlite"),
         "DEMO_MODE": True,
         "SESSION_COOKIE_SECURE": False,  # secure-cookie behavior is checked separately at app configuration level
     })
