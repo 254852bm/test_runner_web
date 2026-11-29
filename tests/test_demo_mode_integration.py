@@ -1,3 +1,5 @@
+import io
+
 import pytest
 
 from app import create_app, db
@@ -66,3 +68,15 @@ def test_non_testing_demo_requires_secure_session_cookie(tmp_path):
     assert app.config["SESSION_COOKIE_SECURE"] is True
     assert app.config["SESSION_COOKIE_HTTPONLY"] is True
     assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
+
+def test_demo_mode_rejects_file_uploads(app_factory):
+    app = app_factory(True)
+    response = app.test_client().post(
+        "/demo/start",
+        data={"attachment": (io.BytesIO(b"demo"), "attachment.txt")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 404
+    assert app.config["MAX_CONTENT_LENGTH"] == 5 * 1024 * 1024
