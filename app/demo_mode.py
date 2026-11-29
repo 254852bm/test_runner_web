@@ -9,6 +9,11 @@ _BLOCKED_ENDPOINT_PREFIXES = (
     "admin.", "api.", "support.", "support_bot.",
     "ai.", "automation_ai.", "ai_credentials.",
 )
+# Only these AI pages are visible in demo mode. Their POST handlers remain blocked.
+_DEMO_AI_READONLY_ENDPOINTS = {
+    "ai.test_case_draft",
+    "automation_ai.automation_test_draft",
+}
 
 DEMO_MAX_UPLOAD_FILES = 5
 DEMO_MAX_UPLOAD_FILE_BYTES = 2 * 1024 * 1024
@@ -69,11 +74,14 @@ def demo_uploads_are_allowed(files, endpoint):
     return demo_upload_rejection_reason(files, endpoint) is None
 
 
-def demo_request_is_blocked(endpoint, path):
-    """Return True for routes that must never be exposed in public demo mode."""
+def demo_request_is_blocked(endpoint, path, method="GET"):
+    """Block AI writes while allowing read-only AI feature previews in demo mode."""
     normalized_path = (path or "/").rstrip("/") or "/"
+    normalized_method = (method or "GET").upper()
     if endpoint in _BLOCKED_ENDPOINTS:
         return True
+    if endpoint in _DEMO_AI_READONLY_ENDPOINTS and normalized_method == "GET":
+        return False
     if endpoint and endpoint.startswith(_BLOCKED_ENDPOINT_PREFIXES):
         return True
     return any(
