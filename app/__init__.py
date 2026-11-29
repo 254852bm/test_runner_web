@@ -50,6 +50,7 @@ def create_app(test_config=None):
             raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
         from datetime import timedelta
         app.config.update(
+            MAX_CONTENT_LENGTH=5 * 1024 * 1024,
             # Keep Secure cookies in every real demo deployment. Flask's
             # test client uses an in-process test transport, so allow its
             # cookie jar to exercise the same session flow under TESTING.
@@ -115,6 +116,10 @@ def create_app(test_config=None):
         def restrict_public_demo_routes():
             endpoint = request.endpoint
             if demo_request_is_blocked(endpoint, request.path):
+                abort(404)
+            # Public demo starts without file uploads. This keeps storage bounded
+            # until a dedicated quota and malware-scanning policy is deployed.
+            if request.files:
                 abort(404)
 
             # Password-based login is not available in a public demo. Every
