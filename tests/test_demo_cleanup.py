@@ -96,3 +96,31 @@ def test_cleanup_removes_demo_user_graph_and_uploaded_files(app, tmp_path):
 def test_cleanup_missing_user_is_safe(app, tmp_path):
     with app.app_context():
         assert delete_demo_user(999999, tmp_path) == 0
+
+
+def test_cleanup_does_not_touch_another_users_workspace(app, tmp_path):
+    with app.app_context():
+        temporary = User(email="temporary-owner@example.test", password="hashed")
+        permanent = User(email="another-owner@example.test", password="hashed")
+        db.session.add_all([temporary, permanent])
+        db.session.flush()
+        temporary_project = Project(name="Temporary", user_id=temporary.id)
+        permanent_project = Project(name="Keep me", user_id=permanent.id)
+        db.session.add_all([temporary_project, permanent_project])
+        db.session.flush()
+        permanent_case = TestCase(
+            title="Other user's case", precondition="", steps="Keep",
+            project_id=permanent_project.id,
+        )
+        db.session.add(permanent_case)
+        temporary_id = temporary.id
+        permanent_id = permanent.id
+        permanent_project_id = permanent_project.id
+        db.session.commit()
+
+        delete_demo_user(temporary_id, tmp_path)
+
+        assert db.session.get(User, temporary_id) is None
+        assert db.session.get(User, permanent_id) is not None
+        assert db.session.get(Project, permanent_project_id) is not None
+        assert TestCase.query.filter_by(project_id=permanent_project_id).count() == 1
