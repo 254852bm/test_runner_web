@@ -82,7 +82,11 @@
     <section class="landing-section">
         <div class="landing-final">
             <h2>Попробуйте организовать тестирование в TestRun</h2>
+            {% if config.get('DEMO_MODE') %}
+            <p class="landing-quiet mb-3">Откройте готовое демонстрационное пространство и попробуйте основные сценарии TestRun.</p>
+            {% else %}
             <p class="landing-quiet mb-3">Создайте аккаунт, добавьте первый проект и проведите свой первый тестовый прогон.</p>
+            {% endif %}
             <div class="landing-cta mt-0">
                 {% if config.get('DEMO_MODE') %}
                 <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta mt-0">
