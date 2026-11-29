@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 
-import pytest
-from flask import session
+import re
 
 from app import create_app, db
 from app.models import DemoSession, DemoStartAttempt, Project, TestCase, User
@@ -27,19 +26,24 @@ def demo_app(tmp_path):
         db.drop_all()
 
 
-def _start_demo(client, monkeypatch):
-    # The separate CSRF rejection test covers the guard; bypass token signing
-    # here so these tests focus on session creation and workspace isolation.
-    monkeypatch.setattr("app.demo_routes.validate_csrf", lambda token: None)
-    return client.post("/demo/start", data={"csrf_token": "test-token"}, base_url="https://localhost", follow_redirects=False)
+def _start_demo(client):
+    landing = client.get("/", base_url="https://localhost")
+    match = re.search(r'name="csrf_token" value="([^"]+)"', landing.get_data(as_text=True))
+    assert match, "demo landing page must provide a CSRF token"
+    return client.post(
+        "/demo/start",
+        data={"csrf_token": match.group(1)},
+        base_url="https://localhost",
+        follow_redirects=False,
+    )
 
 
-def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
+def test_two_visitors_receive_separate_demo_workspaces(demo_app):
     first = demo_app.test_client()
     second = demo_app.test_client()
 
-    first_response = _start_demo(first, monkeypatch)
-    second_response = _start_demo(second, monkeypatch)
+    first_response = _start_demo(first)
+    second_response = _start_demo(second)
 
     assert first_response.status_code == 302
     assert second_response.status_code == 302
@@ -84,9 +88,9 @@ def test_demo_start_is_disabled_outside_demo_mode(tmp_path):
         db.drop_all()
 
 
-def test_expired_demo_session_is_logged_out(demo_app, monkeypatch):
+def test_expired_demo_session_is_logged_out(demo_app):
     client = demo_app.test_client()
-    assert _start_demo(client, monkeypatch).status_code == 302
+    assert _start_demo(client).status_code == 302
     with demo_app.app_context():
         demo_session = DemoSession.query.one()
         demo_session.expires_at = datetime.utcnow() - timedelta(seconds=1)
