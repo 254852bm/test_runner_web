@@ -140,7 +140,7 @@ def create_app(test_config=None):
     # Production behavior is unchanged unless DEMO_MODE=True is configured.
     if app.config.get('DEMO_MODE', False):
         from flask import abort
-        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked
+        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked, demo_uploads_are_allowed
 
         from flask import session
         from flask_login import current_user, logout_user
@@ -151,9 +151,9 @@ def create_app(test_config=None):
             endpoint = request.endpoint
             if demo_request_is_blocked(endpoint, request.path):
                 abort(404)
-            # Public demo starts without file uploads. This keeps storage bounded
-            # until a dedicated quota and malware-scanning policy is deployed.
-            if demo_request_has_uploads(request.files):
+            # Only small screenshot uploads on a test-run submission are allowed.
+            # Other upload endpoints remain unavailable in the public demo.
+            if demo_request_has_uploads(request.files) and not demo_uploads_are_allowed(request.files, endpoint):
                 abort(404)
 
             # Password-based login is not available in a public demo. Every
