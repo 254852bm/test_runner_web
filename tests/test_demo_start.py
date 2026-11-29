@@ -27,6 +27,7 @@ def demo_app(tmp_path):
 
 def _start_demo(client):
     with client:
+        client.get("/")  # establish a request context and session cookie
         csrf = generate_csrf()
         return client.post("/demo/start", data={"csrf_token": csrf}, follow_redirects=False)
 
