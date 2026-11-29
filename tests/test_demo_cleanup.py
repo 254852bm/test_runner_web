@@ -21,6 +21,7 @@ def app(tmp_path):
         "SECRET_KEY": "test-only-secret",
         "INSTANCE_PATH": str(instance_path),
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'demo-cleanup.sqlite'}",
+        "DEMO_DATABASE_URL": f"sqlite:///{tmp_path / 'demo-cleanup.sqlite'}",
         "DEMO_MODE": True,
     })
     with app.app_context():
