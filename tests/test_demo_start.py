@@ -18,6 +18,7 @@ def demo_app(tmp_path):
         "SQLALCHEMY_DATABASE_URI": database_url,
         "DEMO_DATABASE_URL": database_url,
         "DEMO_MODE": True,
+        "SESSION_COOKIE_SECURE": False,  # secure-cookie behavior is checked separately at app configuration level
     })
     with app.app_context():
         db.create_all()
