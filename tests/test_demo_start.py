@@ -2,6 +2,8 @@ from datetime import datetime, timedelta
 
 import re
 
+import pytest
+
 from app import create_app, db
 from app.models import DemoSession, DemoStartAttempt, Project, TestCase, User
 
@@ -16,8 +18,6 @@ def demo_app(tmp_path):
         "SQLALCHEMY_DATABASE_URI": database_url,
         "DEMO_DATABASE_URL": database_url,
         "DEMO_MODE": True,
-        # Test client uses HTTP; production demo must retain Secure cookies.
-        "SESSION_COOKIE_SECURE": False,
     })
     with app.app_context():
         db.create_all()
