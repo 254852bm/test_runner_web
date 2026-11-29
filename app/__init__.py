@@ -130,7 +130,7 @@ def create_app(test_config=None):
             if current_user.is_authenticated:
                 raw_token = session.get('demo_token')
                 active = get_active_demo_session(raw_token)
-                if not active or str(active.user_id) != str(current_user.get_id()):
+                if not active or str(active.user_id) != str(session.get('_user_id', '')):
                     logout_user()
                     session.clear()
                     if endpoint not in {'main.index', 'demo.start'}:
