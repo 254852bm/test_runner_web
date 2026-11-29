@@ -66,6 +66,7 @@ def test_non_testing_demo_requires_secure_session_cookie(tmp_path):
         "DEMO_DATABASE_URL": database_url,
         "PRODUCTION_DATABASE_PATH": str(tmp_path.parent.parent / "production-storage" / "production.sqlite"),
         "DEMO_MODE": True,
+        "DEMO_TRUSTED_PROXY_COUNT": 1,
     })
     assert app.config["SESSION_COOKIE_SECURE"] is True
     assert app.config["SESSION_COOKIE_HTTPONLY"] is True
@@ -95,5 +96,21 @@ def test_demo_mode_refuses_database_storage_shared_with_production(tmp_path):
             "SQLALCHEMY_DATABASE_URI": database_url,
             "DEMO_DATABASE_URL": database_url,
             "PRODUCTION_DATABASE_PATH": str(tmp_path / "production.sqlite"),
+            "DEMO_MODE": True,
+        })
+
+
+
+def test_non_testing_demo_refuses_missing_trusted_proxy_count(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'isolated-demo.sqlite'}"
+    with pytest.raises(RuntimeError, match="DEMO_TRUSTED_PROXY_COUNT"):
+        create_app({
+            "TESTING": False,
+            "SKIP_DB_CREATE_ALL": True,
+            "SECRET_KEY": "dedicated-demo-secret-key-with-at-least-32-chars",
+            "INSTANCE_PATH": str(tmp_path / "demo-instance"),
+            "SQLALCHEMY_DATABASE_URI": database_url,
+            "DEMO_DATABASE_URL": database_url,
+            "PRODUCTION_DATABASE_PATH": str(tmp_path.parent.parent / "production-storage" / "production.sqlite"),
             "DEMO_MODE": True,
         })
