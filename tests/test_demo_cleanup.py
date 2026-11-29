@@ -22,6 +22,7 @@ def app(tmp_path):
         "INSTANCE_PATH": str(instance_path),
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'demo-cleanup.sqlite'}",
         "DEMO_DATABASE_URL": f"sqlite:///{tmp_path / 'demo-cleanup.sqlite'}",
+        "PRODUCTION_DATABASE_PATH": str(tmp_path.parent / "production.sqlite"),
         "DEMO_MODE": True,
     })
     with app.app_context():
