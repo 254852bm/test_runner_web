@@ -77,6 +77,15 @@ def delete_demo_user(user_id, upload_dir):
         if foreign_case_screenshot:
             raise RuntimeError("Refusing demo cleanup: a foreign user's screenshot references a demo test step")
 
+    if step_ids:
+        foreign_step_run = db.session.query(StepRun.id).join(
+            TestRun, StepRun.test_run_id == TestRun.id
+        ).filter(
+            StepRun.test_step_id.in_(step_ids), TestRun.user_id != user_id
+        ).first()
+        if foreign_step_run:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's run references a demo test step")
+
     screenshot_names = set()
     screenshot_names.update(
         value for (value,) in db.session.query(TestStepScreenshot.stored_name).filter(
@@ -90,6 +99,16 @@ def delete_demo_user(user_id, upload_dir):
                 StepRunScreenshot.step_run_id.in_(step_run_ids) if step_run_ids else false())
         ).all()
     )
+
+    # Data batches must not cross ownership boundaries either.
+    if case_ids:
+        foreign_dataset_batch = db.session.query(TestDataBatch.id).join(
+            TestDataSet, TestDataBatch.dataset_id == TestDataSet.id
+        ).filter(
+            TestDataSet.test_case_id.in_(case_ids), TestDataBatch.user_id != user_id
+        ).first()
+        if foreign_dataset_batch:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's batch references a demo data set")
 
     try:
         # Children of runs/steps must be removed before their parent rows.
