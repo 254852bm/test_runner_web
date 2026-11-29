@@ -51,6 +51,32 @@ def delete_demo_user(user_id, upload_dir):
     if run_ids:
         step_run_ids = [value for (value,) in db.session.query(StepRun.id).filter(StepRun.test_run_id.in_(run_ids)).all()]
 
+    # Never destroy records owned by a different account. In an isolated
+    # demo database these references should not exist; if they do, stop and
+    # investigate rather than silently deleting another user's history.
+    if case_ids:
+        foreign_run = TestRun.query.filter(
+            TestRun.test_case_id.in_(case_ids), TestRun.user_id != user_id
+        ).first()
+        if foreign_run:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's run references a demo test case")
+        foreign_version = TestCaseVersion.query.filter(
+            TestCaseVersion.test_case_id.in_(case_ids), TestCaseVersion.user_id != user_id
+        ).first()
+        if foreign_version:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's version references a demo test case")
+        foreign_batch = TestDataBatch.query.filter(
+            TestDataBatch.test_case_id.in_(case_ids), TestDataBatch.user_id != user_id
+        ).first()
+        if foreign_batch:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's batch references a demo test case")
+        foreign_case_screenshot = TestStepScreenshot.query.filter(
+            TestStepScreenshot.test_step_id.in_(step_ids) if step_ids else false(),
+            TestStepScreenshot.user_id != user_id,
+        ).first()
+        if foreign_case_screenshot:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's screenshot references a demo test step")
+
     screenshot_names = set()
     screenshot_names.update(
         value for (value,) in db.session.query(TestStepScreenshot.stored_name).filter(
@@ -99,12 +125,15 @@ def delete_demo_user(user_id, upload_dir):
         if case_ids:
             dataset_ids = [value for (value,) in db.session.query(TestDataSet.id).filter(TestDataSet.test_case_id.in_(case_ids)).all()]
         if dataset_ids:
-            # Remove historical snapshots tied to demo-owned data sets before
-            # deleting rows/sets, even if an inconsistent legacy record points
-            # at a run owned by another account.
+            # Preserve historical snapshots belonging to other users. Clear
+            # only their optional data-set/row references before deleting the
+            # demo-owned data set; the immutable snapshot payload stays intact.
             TestRunDataSnapshot.query.filter(
                 TestRunDataSnapshot.dataset_id.in_(dataset_ids)
-            ).delete(synchronize_session=False)
+            ).update({
+                TestRunDataSnapshot.dataset_id: None,
+                TestRunDataSnapshot.data_row_id: None,
+            }, synchronize_session=False)
             TestDataRow.query.filter(TestDataRow.dataset_id.in_(dataset_ids)).delete(synchronize_session=False)
             TestDataColumn.query.filter(TestDataColumn.dataset_id.in_(dataset_ids)).delete(synchronize_session=False)
             TestDataSet.query.filter(TestDataSet.id.in_(dataset_ids)).delete(synchronize_session=False)
