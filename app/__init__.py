@@ -50,7 +50,10 @@ def create_app(test_config=None):
             raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
         from datetime import timedelta
         app.config.update(
-            SESSION_COOKIE_SECURE=True,
+            # Keep Secure cookies in every real demo deployment. Flask's
+            # test client uses an in-process test transport, so allow its
+            # cookie jar to exercise the same session flow under TESTING.
+            SESSION_COOKIE_SECURE=not bool(app.config.get('TESTING', False)),
             SESSION_COOKIE_HTTPONLY=True,
             SESSION_COOKIE_SAMESITE='Lax',
             PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
