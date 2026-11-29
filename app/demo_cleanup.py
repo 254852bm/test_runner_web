@@ -77,6 +77,14 @@ def delete_demo_user(user_id, upload_dir):
         if foreign_case_screenshot:
             raise RuntimeError("Refusing demo cleanup: a foreign user's screenshot references a demo test step")
 
+    if step_run_ids:
+        foreign_run_screenshot = StepRunScreenshot.query.filter(
+            StepRunScreenshot.step_run_id.in_(step_run_ids),
+            StepRunScreenshot.user_id != user_id,
+        ).first()
+        if foreign_run_screenshot:
+            raise RuntimeError("Refusing demo cleanup: a foreign user's screenshot references a demo test run")
+
     if step_ids:
         foreign_step_run = db.session.query(StepRun.id).join(
             TestRun, StepRun.test_run_id == TestRun.id
