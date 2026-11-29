@@ -1,7 +1,8 @@
 """Expire old public-demo sessions in a dedicated demo database only.
 
 Required environment: DEMO_MODE=1, DEMO_DATABASE_URL (absolute SQLite URL),
-DEMO_INSTANCE_PATH, DEMO_UPLOAD_DIR, PRODUCTION_DATABASE_PATH.
+DEMO_INSTANCE_PATH, DEMO_UPLOAD_DIR, PRODUCTION_DATABASE_PATH,
+DEMO_TRUSTED_PROXY_COUNT, and a dedicated SECRET_KEY.
 """
 
 import os
