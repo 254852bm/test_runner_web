@@ -39,8 +39,13 @@
             <h5 class="card-title mb-3">Учётная запись</h5>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
+                    {% if config.get('DEMO_MODE') %}
+                    <div class="profile-info-label">Тип аккаунта</div>
+                    <div class="profile-info-value">Демонстрационный пользователь</div>
+                    {% else %}
                     <div class="profile-info-label">Email</div>
                     <div class="profile-info-value">{{ current_user.email }}</div>
+                    {% endif %}
                 </div>
                 <div class="col-6 col-md-4">
                     <div class="profile-info-label">Тариф</div>
