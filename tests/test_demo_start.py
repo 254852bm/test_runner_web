@@ -5,6 +5,7 @@ import re
 import pytest
 
 from app import create_app, db
+from app.demo_sessions import get_active_demo_session
 from app.models import DemoSession, DemoStartAttempt, Project, TestCase, User
 
 
@@ -52,8 +53,16 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
     with second.session_transaction() as second_session:
         assert "_user_id" in second_session, dict(second_session)
         assert "demo_token" in second_session, dict(second_session)
-
     with demo_app.app_context():
+        with first.session_transaction() as first_session:
+            first_active = get_active_demo_session(first_session["demo_token"])
+            assert first_active is not None
+            assert first_active.user_id == int(first_session["_user_id"])
+        with second.session_transaction() as second_session:
+            second_active = get_active_demo_session(second_session["demo_token"])
+            assert second_active is not None
+            assert second_active.user_id == int(second_session["_user_id"])
+
         assert User.query.count() == 2
         assert DemoSession.query.count() == 2
         assert Project.query.count() == 2
