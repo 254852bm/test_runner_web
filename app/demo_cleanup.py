@@ -55,13 +55,13 @@ def delete_demo_user(user_id, upload_dir):
     screenshot_names.update(
         value for (value,) in db.session.query(TestStepScreenshot.stored_name).filter(
             or_(TestStepScreenshot.user_id == user_id,
-                TestStepScreenshot.test_step_id.in_(step_ids) if step_ids else db.false())
+                TestStepScreenshot.test_step_id.in_(step_ids) if step_ids else false())
         ).all()
     )
     screenshot_names.update(
         value for (value,) in db.session.query(StepRunScreenshot.stored_name).filter(
             or_(StepRunScreenshot.user_id == user_id,
-                StepRunScreenshot.step_run_id.in_(step_run_ids) if step_run_ids else db.false())
+                StepRunScreenshot.step_run_id.in_(step_run_ids) if step_run_ids else false())
         ).all()
     )
 
@@ -71,11 +71,11 @@ def delete_demo_user(user_id, upload_dir):
             TestRunDataSnapshot.query.filter(TestRunDataSnapshot.test_run_id.in_(run_ids)).delete(synchronize_session=False)
         StepRunScreenshot.query.filter(
             or_(StepRunScreenshot.user_id == user_id,
-                StepRunScreenshot.step_run_id.in_(step_run_ids) if step_run_ids else db.false())
+                StepRunScreenshot.step_run_id.in_(step_run_ids) if step_run_ids else false())
         ).delete(synchronize_session=False)
         TestStepScreenshot.query.filter(
             or_(TestStepScreenshot.user_id == user_id,
-                TestStepScreenshot.test_step_id.in_(step_ids) if step_ids else db.false())
+                TestStepScreenshot.test_step_id.in_(step_ids) if step_ids else false())
         ).delete(synchronize_session=False)
         if step_run_ids:
             StepRun.query.filter(StepRun.id.in_(step_run_ids)).delete(synchronize_session=False)
