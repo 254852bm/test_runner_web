@@ -15,6 +15,7 @@ def app_factory(tmp_path):
             "SECRET_KEY": "test-only-secret",
             "INSTANCE_PATH": str(root / "instance"),
             "SQLALCHEMY_DATABASE_URI": f"sqlite:///{root / 'app.sqlite'}",
+            "DEMO_DATABASE_URL": f"sqlite:///{root / 'app.sqlite'}" if demo_mode else None,
             "DEMO_MODE": demo_mode,
         })
         with app.app_context():
