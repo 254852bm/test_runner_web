@@ -5,10 +5,10 @@ import hmac
 from datetime import datetime, timedelta
 
 from flask import Blueprint, abort, current_app, flash, redirect, request, session, url_for
+from werkzeug.exceptions import HTTPException
 from flask_login import login_user, logout_user
 from flask_wtf.csrf import validate_csrf, ValidationError
 from sqlalchemy import func
-from werkzeug.security import generate_password_hash
 
 from app import db
 from app.demo_sessions import create_demo_identity
@@ -91,6 +91,8 @@ def start():
         user, raw_token = create_demo_identity(ttl_minutes=30)
         _seed_example(user.id)
         db.session.commit()
+    except HTTPException:
+        raise
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Could not start isolated public demo")
