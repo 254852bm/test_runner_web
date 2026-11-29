@@ -12,7 +12,7 @@ from sqlalchemy import false, or_
 from app import db
 from app.models import (
     AICredential, AIDraftSave, AIGenerationAttempt, AdminAuditLog, ApiToken,
-    AppErrorLog, FeedbackMessage, FeedbackTicket, Project, StepRun,
+    AppErrorLog, DemoSession, FeedbackMessage, FeedbackTicket, Project, StepRun,
     StepRunScreenshot, TestCase, TestCaseVersion, TestDataBatch, TestDataColumn,
     TestDataRow, TestDataSet, TestRun, TestRunDataSnapshot, TestStep,
     TestStepScreenshot, User,
@@ -106,6 +106,9 @@ def delete_demo_user(user_id, upload_dir):
             TestCase.query.filter(TestCase.id.in_(case_ids)).delete(synchronize_session=False)
         if project_ids:
             Project.query.filter(Project.id.in_(project_ids)).delete(synchronize_session=False)
+
+        # Server-side demo-session records are deleted before the user.
+        DemoSession.query.filter_by(user_id=user_id).delete(synchronize_session=False)
 
         # Remaining records with direct user references.
         ApiToken.query.filter_by(user_id=user_id).delete(synchronize_session=False)
