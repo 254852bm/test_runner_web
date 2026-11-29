@@ -1,10 +1,11 @@
 import pytest
 from pathlib import Path
+from datetime import datetime, timedelta
 
 from app import create_app, db
 from app.demo_cleanup import delete_demo_user
 from app.models import (
-    AIDraftSave, AIGenerationAttempt, ApiToken, AppErrorLog, FeedbackMessage,
+    AIDraftSave, AIGenerationAttempt, ApiToken, AppErrorLog, DemoSession, FeedbackMessage,
     FeedbackTicket, Project, StepRun, StepRunScreenshot, TestCase,
     TestCaseVersion, TestDataBatch, TestDataColumn, TestDataRow, TestDataSet,
     TestRun, TestRunDataSnapshot, TestStep, TestStepScreenshot, User,
@@ -70,6 +71,7 @@ def test_cleanup_removes_demo_user_graph_and_uploaded_files(app, tmp_path):
             FeedbackTicket(user_id=user.id, subject="Temporary"),
             AIGenerationAttempt(user_id=user.id),
             AIDraftSave(token="draft-token", user_id=user.id, project_id=project.id),
+            DemoSession(user_id=user.id, token_hash="d" * 64, expires_at=datetime.utcnow() + timedelta(minutes=10)),
             AppErrorLog(endpoint="demo", method="GET", error_type="TestError", user_id=user.id),
         ])
         db.session.flush()
@@ -85,7 +87,7 @@ def test_cleanup_removes_demo_user_graph_and_uploaded_files(app, tmp_path):
                       TestRun, StepRun, StepRunScreenshot, TestRunDataSnapshot,
                       TestDataSet, TestDataColumn, TestDataRow, TestDataBatch,
                       ApiToken, FeedbackTicket, FeedbackMessage, AIGenerationAttempt,
-                      AIDraftSave, AppErrorLog]:
+                      AIDraftSave, AppErrorLog, DemoSession]:
             assert model.query.count() == 0, model.__name__
         assert not (upload_dir / "case.png").exists()
         assert not (upload_dir / "run.png").exists()
