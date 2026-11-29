@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from flask import session
+from flask import session
 from flask_wtf.csrf import generate_csrf
 
 from app import create_app, db
