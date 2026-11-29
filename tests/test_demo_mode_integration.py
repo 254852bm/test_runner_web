@@ -82,3 +82,18 @@ def test_demo_mode_rejects_file_uploads(app_factory):
     )
     assert response.status_code == 404
     assert app.config["MAX_CONTENT_LENGTH"] == 5 * 1024 * 1024
+
+
+
+def test_demo_mode_refuses_database_storage_shared_with_production(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'demo.sqlite'}"
+    with pytest.raises(RuntimeError, match="separate from production"):
+        create_app({
+            "TESTING": True,
+            "SECRET_KEY": "test-only-secret",
+            "INSTANCE_PATH": str(tmp_path / "demo-instance"),
+            "SQLALCHEMY_DATABASE_URI": database_url,
+            "DEMO_DATABASE_URL": database_url,
+            "PRODUCTION_DATABASE_PATH": str(tmp_path / "production.sqlite"),
+            "DEMO_MODE": True,
+        })
