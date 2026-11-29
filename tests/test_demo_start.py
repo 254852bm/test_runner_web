@@ -31,7 +31,7 @@ def _start_demo(client, monkeypatch):
     # The separate CSRF rejection test covers the guard; bypass token signing
     # here so these tests focus on session creation and workspace isolation.
     monkeypatch.setattr("app.demo_routes.validate_csrf", lambda token: None)
-    return client.post("/demo/start", data={"csrf_token": "test-token"}, follow_redirects=False)
+    return client.post("/demo/start", data={"csrf_token": "test-token"}, base_url="https://localhost", follow_redirects=False)
 
 
 def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
