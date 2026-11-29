@@ -2,7 +2,11 @@ import unittest
 from io import BytesIO
 from werkzeug.datastructures import FileStorage, MultiDict
 
-from app.demo_mode import demo_request_has_uploads, demo_request_is_blocked
+from app.demo_mode import (
+    demo_request_has_uploads,
+    demo_request_is_blocked,
+    demo_uploads_are_allowed,
+)
 
 
 class DemoModeRouteGuardTests(unittest.TestCase):
@@ -45,11 +49,35 @@ class DemoMultipartUploadGuardTests(unittest.TestCase):
         ])
         self.assertFalse(demo_request_has_uploads(files))
 
-    def test_blocks_a_real_uploaded_file(self):
+    def test_detects_a_real_uploaded_file(self):
         files = MultiDict([
             ("step_screenshot_0[]", FileStorage(stream=BytesIO(b"image"), filename="proof.png"))
         ])
         self.assertTrue(demo_request_has_uploads(files))
+
+    def test_allows_small_screenshot_only_for_test_run(self):
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(stream=BytesIO(b"image"), filename="proof.png"))
+        ])
+        self.assertTrue(demo_uploads_are_allowed(files, "main.run_tests"))
+        self.assertFalse(demo_uploads_are_allowed(files, "main.create_test"))
+
+    def test_rejects_screenshot_over_per_file_limit(self):
+        from app.demo_mode import DEMO_MAX_UPLOAD_FILE_BYTES
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(
+                stream=BytesIO(b"x" * (DEMO_MAX_UPLOAD_FILE_BYTES + 1)),
+                filename="large.png"
+            ))
+        ])
+        self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
+
+    def test_rejects_more_than_five_screenshots(self):
+        files = MultiDict([
+            (f"step_screenshot_{i}[]", FileStorage(stream=BytesIO(b"x"), filename=f"{i}.png"))
+            for i in range(6)
+        ])
+        self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
 
 
 if __name__ == "__main__":
