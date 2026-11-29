@@ -39,7 +39,9 @@ def test_demo_mode_blocks_sensitive_routes_before_authentication(app_factory):
         assert response.status_code == 404, path
 
     assert client.get("/").status_code == 200
-    assert client.get("/auth/login").status_code == 200
+    login_response = client.get("/auth/login")
+    assert login_response.status_code == 302
+    assert login_response.headers["Location"].endswith("/")
 
 
 def test_normal_mode_keeps_existing_api_ping_available(app_factory):
