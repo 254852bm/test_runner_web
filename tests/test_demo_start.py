@@ -50,8 +50,8 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
         owners = {project.user_id for project in Project.query.all()}
         assert len(owners) == 2
 
-    first_dashboard = first.get("/dashboard")
-    second_dashboard = second.get("/dashboard")
+    first_dashboard = first.get("/dashboard", base_url="https://localhost")
+    second_dashboard = second.get("/dashboard", base_url="https://localhost")
     assert first_dashboard.status_code == 200
     assert second_dashboard.status_code == 200
 
@@ -90,6 +90,6 @@ def test_expired_demo_session_is_logged_out(demo_app, monkeypatch):
         demo_session.expires_at = datetime.utcnow() - timedelta(seconds=1)
         db.session.commit()
 
-    response = client.get("/dashboard", follow_redirects=False)
+    response = client.get("/dashboard", base_url="https://localhost", follow_redirects=False)
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
