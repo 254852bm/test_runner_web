@@ -18,7 +18,7 @@ def app_factory(tmp_path):
             "INSTANCE_PATH": str(root / "instance"),
             "SQLALCHEMY_DATABASE_URI": f"sqlite:///{root / 'app.sqlite'}",
             "DEMO_DATABASE_URL": f"sqlite:///{root / 'app.sqlite'}" if demo_mode else None,
-            "PRODUCTION_DATABASE_PATH": str(tmp_path.parent / "production.sqlite") if demo_mode else None,
+            "PRODUCTION_DATABASE_PATH": str(tmp_path.parent.parent / "production-storage" / "production.sqlite") if demo_mode else None,
             "DEMO_MODE": demo_mode,
         })
         with app.app_context():
@@ -64,7 +64,7 @@ def test_non_testing_demo_requires_secure_session_cookie(tmp_path):
         "INSTANCE_PATH": str(tmp_path / "demo-instance"),
         "SQLALCHEMY_DATABASE_URI": database_url,
         "DEMO_DATABASE_URL": database_url,
-        "PRODUCTION_DATABASE_PATH": str(tmp_path.parent / "production.sqlite"),
+        "PRODUCTION_DATABASE_PATH": str(tmp_path.parent.parent / "production-storage" / "production.sqlite"),
         "DEMO_MODE": True,
     })
     assert app.config["SESSION_COOKIE_SECURE"] is True
