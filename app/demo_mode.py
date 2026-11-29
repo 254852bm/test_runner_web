@@ -38,7 +38,7 @@ def demo_upload_rejection_reason(files, endpoint):
     per_step_counts = {}
     total_size = 0
     for field, upload in uploads:
-        match = re.fullmatch(r"step_screenshot_(\\d+)\\[\\]", field)
+        match = re.fullmatch(r"step_screenshot_(\d+)\[\]", field)
         if not match:
             return f"unexpected upload field: {field[:80]}"
         step_index = int(match.group(1))
