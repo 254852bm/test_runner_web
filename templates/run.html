@@ -92,7 +92,7 @@
                         <label class="form-label">Скриншоты шага</label>
                         <input class="form-control" type="file" name="step_screenshot_{{ loop.index0 }}[]"
                                accept="image/png,image/jpeg,image/gif,image/webp" multiple>
-                        <div class="form-text">До 5 изображений на шаг, не более 5 МБ каждое. Форматы: PNG, JPEG, GIF, WEBP.</div>
+                        <div class="form-text">До 5 изображений на шаг, не более {{ '2 МБ каждое (до 4 МБ за отправку)' if config.get('DEMO_MODE') else '5 МБ каждое' }}. Форматы: PNG, JPEG, GIF, WEBP.</div>
                     </div>
                 </div>
             </div>
