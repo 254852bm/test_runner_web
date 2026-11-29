@@ -25,6 +25,10 @@ def _required_path(name):
     return path.resolve()
 
 
+def _paths_overlap(first, second):
+    return first == second or first in second.parents or second in first.parents
+
+
 def main():
     if os.environ.get("DEMO_MODE") != "1":
         raise SystemExit("Refusing cleanup: DEMO_MODE must be exactly 1")
@@ -41,11 +45,11 @@ def main():
     instance_path = _required_path("DEMO_INSTANCE_PATH")
     upload_dir = _required_path("DEMO_UPLOAD_DIR")
 
-    if demo_database == production_database or demo_database.parent == production_database.parent:
-        raise SystemExit("Refusing cleanup: demo DB must not be the production DB or share its directory")
-    if instance_path == production_database.parent or production_database.parent in instance_path.parents:
+    if _paths_overlap(demo_database.parent, production_database.parent):
+        raise SystemExit("Refusing cleanup: demo DB path overlaps production storage")
+    if _paths_overlap(instance_path, production_database.parent):
         raise SystemExit("Refusing cleanup: demo instance path overlaps production storage")
-    if upload_dir == production_database.parent or production_database.parent in upload_dir.parents:
+    if _paths_overlap(upload_dir, production_database.parent):
         raise SystemExit("Refusing cleanup: demo upload path overlaps production storage")
 
     app = create_app({
@@ -58,6 +62,7 @@ def main():
         expired_user_ids = sorted({row.user_id for row in expired})
         removed_users = 0
         removed_sessions = 0
+        removed_files = 0
         for user_id in expired_user_ids:
             active = DemoSession.query.filter(
                 DemoSession.user_id == user_id,
@@ -72,8 +77,9 @@ def main():
                 removed_sessions += count
                 continue
             removed_users += 1
-            removed_sessions += delete_demo_user(user_id, upload_dir)
-        print(f"Expired sessions processed; users removed: {removed_users}; files removed: {removed_sessions}")
+            removed_sessions += DemoSession.query.filter_by(user_id=user_id).count()
+            removed_files += delete_demo_user(user_id, upload_dir)
+        print(f"Expired sessions processed; users removed: {removed_users}; sessions removed: {removed_sessions}; files removed: {removed_files}")
 
 
 if __name__ == "__main__":
