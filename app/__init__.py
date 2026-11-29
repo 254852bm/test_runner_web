@@ -140,7 +140,7 @@ def create_app(test_config=None):
     # Production behavior is unchanged unless DEMO_MODE=True is configured.
     if app.config.get('DEMO_MODE', False):
         from flask import abort
-        from .demo_mode import demo_request_is_blocked
+        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked
 
         from flask import session
         from flask_login import current_user, logout_user
@@ -153,7 +153,7 @@ def create_app(test_config=None):
                 abort(404)
             # Public demo starts without file uploads. This keeps storage bounded
             # until a dedicated quota and malware-scanning policy is deployed.
-            if request.files:
+            if demo_request_has_uploads(request.files):
                 abort(404)
 
             # Password-based login is not available in a public demo. Every
