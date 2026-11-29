@@ -49,3 +49,20 @@ def test_normal_mode_keeps_existing_api_ping_available(app_factory):
     response = app.test_client().get("/api/ping")
     assert response.status_code == 200
     assert response.get_json()["ok"] is True
+
+
+
+def test_non_testing_demo_requires_secure_session_cookie(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'isolated-demo.sqlite'}"
+    app = create_app({
+        "TESTING": False,
+        "SKIP_DB_CREATE_ALL": True,
+        "SECRET_KEY": "dedicated-demo-secret-key-with-at-least-32-chars",
+        "INSTANCE_PATH": str(tmp_path / "demo-instance"),
+        "SQLALCHEMY_DATABASE_URI": database_url,
+        "DEMO_DATABASE_URL": database_url,
+        "DEMO_MODE": True,
+    })
+    assert app.config["SESSION_COOKIE_SECURE"] is True
+    assert app.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
