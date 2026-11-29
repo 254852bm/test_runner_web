@@ -32,4 +32,5 @@ jobs:
             tests/test_demo_mode.py \
             tests/test_demo_mode_integration.py \
             tests/test_demo_sessions.py \
-            tests/test_demo_cleanup.py
+            tests/test_demo_cleanup.py \
+            tests/test_demo_start.py
