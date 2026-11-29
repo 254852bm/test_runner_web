@@ -69,6 +69,17 @@ def create_app(test_config=None):
     app.register_blueprint(ai_credentials_bp)
     app.config.setdefault('AI_CREDENTIAL_ENCRYPTION_KEY', os.getenv('AI_CREDENTIAL_ENCRYPTION_KEY', ''))
 
+    # This guard is activated only by an explicitly isolated demo deployment.
+    # Production behavior is unchanged unless DEMO_MODE=True is configured.
+    if app.config.get('DEMO_MODE', False):
+        from flask import abort
+        from .demo_mode import demo_request_is_blocked
+
+        @app.before_request
+        def restrict_public_demo_routes():
+            if demo_request_is_blocked(request.endpoint, request.path):
+                abort(404)
+
     @app.context_processor
     def inject_csrf_token():
         return {'csrf_token': generate_csrf}
