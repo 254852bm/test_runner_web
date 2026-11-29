@@ -32,6 +32,31 @@ def create_app(test_config=None):
     # Ограничиваем общий размер запроса с изображениями, чтобы избежать чрезмерной загрузки памяти.
     app.config['MAX_CONTENT_LENGTH'] = 30 * 1024 * 1024
     app.config.update(test_config)
+
+    if app.config.get('DEMO_MODE', False):
+        # Public demo must fail closed unless it has an explicitly separate,
+        # absolute SQLite database and an isolated instance directory.
+        from sqlalchemy.engine import make_url
+        demo_database_url = app.config.get('DEMO_DATABASE_URL')
+        if not configured_instance_path or not os.path.isabs(configured_instance_path):
+            raise RuntimeError('DEMO_MODE requires an explicit absolute INSTANCE_PATH')
+        if not demo_database_url or demo_database_url != app.config.get('SQLALCHEMY_DATABASE_URI'):
+            raise RuntimeError('DEMO_MODE requires DEMO_DATABASE_URL to match SQLALCHEMY_DATABASE_URI')
+        parsed_demo_url = make_url(demo_database_url)
+        if (parsed_demo_url.get_backend_name() != 'sqlite' or not parsed_demo_url.database
+                or not os.path.isabs(parsed_demo_url.database)):
+            raise RuntimeError('DEMO_MODE requires an absolute SQLite database path')
+        if not app.config.get('TESTING') and len(str(app.config.get('SECRET_KEY') or '')) < 32:
+            raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
+        from datetime import timedelta
+        app.config.update(
+            SESSION_COOKIE_SECURE=True,
+            SESSION_COOKIE_HTTPONLY=True,
+            SESSION_COOKIE_SAMESITE='Lax',
+            PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+            SESSION_REFRESH_EACH_REQUEST=False,
+        )
+
     if not os.getenv('SECRET_KEY') or os.getenv('SECRET_KEY') == 'dev-key':
         app.logger.warning('SECRET_KEY is missing or using the development fallback')
     os.makedirs(app.instance_path, exist_ok=True)
@@ -69,16 +94,48 @@ def create_app(test_config=None):
     app.register_blueprint(ai_credentials_bp)
     app.config.setdefault('AI_CREDENTIAL_ENCRYPTION_KEY', os.getenv('AI_CREDENTIAL_ENCRYPTION_KEY', ''))
 
+    if app.config.get('DEMO_MODE', False):
+        from .demo_routes import demo_bp
+        app.register_blueprint(demo_bp)
+
     # This guard is activated only by an explicitly isolated demo deployment.
     # Production behavior is unchanged unless DEMO_MODE=True is configured.
     if app.config.get('DEMO_MODE', False):
         from flask import abort
         from .demo_mode import demo_request_is_blocked
 
+        from flask import session
+        from flask_login import current_user, logout_user
+        from .demo_sessions import get_active_demo_session
+
         @app.before_request
         def restrict_public_demo_routes():
-            if demo_request_is_blocked(request.endpoint, request.path):
+            endpoint = request.endpoint
+            if demo_request_is_blocked(endpoint, request.path):
                 abort(404)
+
+            # Password-based login is not available in a public demo. Every
+            # authenticated request must carry a live, server-validated token.
+            if endpoint == 'auth.login':
+                return redirect(url_for('main.index'))
+
+            if current_user.is_authenticated:
+                raw_token = session.get('demo_token')
+                active = get_active_demo_session(raw_token)
+                if not active or active.user_id != current_user.id:
+                    logout_user()
+                    session.clear()
+                    if endpoint not in {'main.index', 'demo.start'}:
+                        flash('Демо-сессия завершилась. Запустите демо ещё раз.', 'info')
+                        return redirect(url_for('main.index'))
+            elif session.get('demo_token'):
+                session.clear()
+
+        @app.after_request
+        def prevent_demo_response_caching(response):
+            response.headers['Cache-Control'] = 'no-store, private'
+            response.headers['Pragma'] = 'no-cache'
+            return response
 
     @app.context_processor
     def inject_csrf_token():
