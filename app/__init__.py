@@ -48,6 +48,25 @@ def create_app(test_config=None):
             raise RuntimeError('DEMO_MODE requires an absolute SQLite database path')
         if not app.config.get('TESTING') and len(str(app.config.get('SECRET_KEY') or '')) < 32:
             raise RuntimeError('DEMO_MODE requires a dedicated SECRET_KEY of at least 32 characters')
+
+        # Require a known production database path so a misconfigured demo
+        # service cannot accidentally open the live database or its storage.
+        from pathlib import Path
+        production_database_path = app.config.get('PRODUCTION_DATABASE_PATH') or os.getenv('PRODUCTION_DATABASE_PATH', '')
+        if not production_database_path or not os.path.isabs(production_database_path):
+            raise RuntimeError('DEMO_MODE requires an absolute PRODUCTION_DATABASE_PATH for isolation checks')
+        production_parent = Path(production_database_path).resolve().parent
+        demo_parent = Path(parsed_demo_url.database).resolve().parent
+        demo_instance = Path(app.instance_path).resolve()
+
+        def paths_overlap(first, second):
+            return first == second or first in second.parents or second in first.parents
+
+        if paths_overlap(demo_parent, production_parent):
+            raise RuntimeError('DEMO_MODE database storage must be separate from production storage')
+        if paths_overlap(demo_instance, production_parent):
+            raise RuntimeError('DEMO_MODE instance storage must be separate from production storage')
+
         from datetime import timedelta
         app.config.update(
             MAX_CONTENT_LENGTH=5 * 1024 * 1024,
