@@ -115,11 +115,11 @@ def save_uploaded_screenshots(uploads, user_id, step_run_id=None, test_step_id=N
 
     prepared = []
     for upload in uploads:
-        data = upload.read(5 * 1024 * 1024 + 1)
+        data = upload.read(2 * 1024 * 1024 + 1)
         if not data:
             continue
-        if len(data) > 5 * 1024 * 1024:
-            raise ValueError('Размер одного изображения не должен превышать 5 МБ.')
+        if len(data) > 2 * 1024 * 1024:
+            raise ValueError('Размер одного изображения не должен превышать 2 МБ.')
         if data[:3] == bytes([255, 216, 255]):
             image_type = 'jpeg'
         elif data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])):
