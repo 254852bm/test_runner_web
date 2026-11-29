@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app, db
 from app.demo_sessions import get_active_demo_session
-from app.models import DemoSession, DemoStartAttempt, Project, TestCase, User
+from app.models import DemoSession, DemoStartAttempt, Project, TestCase, TestStep, TestStepScreenshot, User
 
 
 @pytest.fixture()
@@ -78,10 +78,39 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
 
     with demo_app.app_context():
         first_user_id = int(first_session["_user_id"])
-        first_project_id = Project.query.filter_by(user_id=first_user_id).one().id
+        first_project = Project.query.filter_by(user_id=first_user_id).one()
+        first_project_id = first_project.id
+        first_case = TestCase.query.filter_by(project_id=first_project_id).one()
+        first_step = TestStep.query.filter_by(test_case_id=first_case.id).first()
+        screenshot = TestStepScreenshot(
+            test_step_id=first_step.id,
+            user_id=first_user_id,
+            stored_name="private-demo-screenshot.png",
+            original_name="private-demo-screenshot.png",
+            mime_type="image/png",
+            size_bytes=4,
+        )
+        db.session.add(screenshot)
+        db.session.commit()
+        first_case_id = first_case.id
+        screenshot_id = screenshot.id
+
     foreign_project = second.get(f"/project/{first_project_id}")
     assert foreign_project.status_code == 302
     assert foreign_project.headers["Location"].endswith("/projects")
+
+    # A visitor must not reach another user's test case by supplying its IDs.
+    foreign_test_case = second.get(
+        f"/project/{first_project_id}/test/{first_case_id}"
+    )
+    assert foreign_test_case.status_code == 302
+    assert foreign_test_case.headers["Location"].endswith("/projects")
+
+    # Screenshot endpoints must enforce ownership independently of page access.
+    foreign_screenshot = second.get(
+        f"/test-step-screenshots/{screenshot_id}"
+    )
+    assert foreign_screenshot.status_code == 404
 
 
 def test_demo_start_requires_csrf(demo_app):
