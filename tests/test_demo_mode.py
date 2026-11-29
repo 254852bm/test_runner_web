@@ -6,6 +6,7 @@ from app.demo_mode import (
     demo_request_has_uploads,
     demo_request_is_blocked,
     demo_uploads_are_allowed,
+    demo_upload_rejection_reason,
 )
 
 
@@ -72,10 +73,37 @@ class DemoMultipartUploadGuardTests(unittest.TestCase):
         ])
         self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
 
-    def test_rejects_more_than_five_screenshots(self):
+    def test_rejects_more_than_five_screenshots_for_one_step(self):
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(stream=BytesIO(b"x"), filename=f"{i}.png"))
+            for i in range(6)
+        ])
+        self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
+
+    def test_allows_screenshots_across_multiple_steps(self):
         files = MultiDict([
             (f"step_screenshot_{i}[]", FileStorage(stream=BytesIO(b"x"), filename=f"{i}.png"))
             for i in range(6)
+        ])
+        self.assertTrue(demo_uploads_are_allowed(files, "main.run_tests"))
+
+    def test_rejects_unexpected_upload_field(self):
+        files = MultiDict([
+            ("avatar", FileStorage(stream=BytesIO(b"x"), filename="avatar.png"))
+        ])
+        self.assertIn("unexpected upload field", demo_upload_rejection_reason(files, "main.run_tests"))
+
+    def test_rejects_total_upload_size_over_limit(self):
+        from app.demo_mode import DEMO_MAX_UPLOAD_TOTAL_BYTES
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(
+                stream=BytesIO(b"x" * (DEMO_MAX_UPLOAD_TOTAL_BYTES // 2 + 1)),
+                filename="first.png"
+            )),
+            ("step_screenshot_1[]", FileStorage(
+                stream=BytesIO(b"x" * (DEMO_MAX_UPLOAD_TOTAL_BYTES // 2 + 1)),
+                filename="second.png"
+            )),
         ])
         self.assertFalse(demo_uploads_are_allowed(files, "main.run_tests"))
 
