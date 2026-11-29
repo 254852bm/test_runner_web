@@ -1,6 +1,8 @@
 import unittest
+from io import BytesIO
+from werkzeug.datastructures import FileStorage, MultiDict
 
-from app.demo_mode import demo_request_is_blocked
+from app.demo_mode import demo_request_has_uploads, demo_request_is_blocked
 
 
 class DemoModeRouteGuardTests(unittest.TestCase):
@@ -34,6 +36,20 @@ class DemoModeRouteGuardTests(unittest.TestCase):
         for endpoint, path in allowed:
             with self.subTest(endpoint=endpoint, path=path):
                 self.assertFalse(demo_request_is_blocked(endpoint, path))
+
+
+class DemoMultipartUploadGuardTests(unittest.TestCase):
+    def test_allows_empty_file_fields_from_run_form(self):
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(stream=BytesIO(b""), filename=""))
+        ])
+        self.assertFalse(demo_request_has_uploads(files))
+
+    def test_blocks_a_real_uploaded_file(self):
+        files = MultiDict([
+            ("step_screenshot_0[]", FileStorage(stream=BytesIO(b"image"), filename="proof.png"))
+        ])
+        self.assertTrue(demo_request_has_uploads(files))
 
 
 if __name__ == "__main__":
