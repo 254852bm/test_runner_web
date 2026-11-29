@@ -140,7 +140,7 @@ def create_app(test_config=None):
     # Production behavior is unchanged unless DEMO_MODE=True is configured.
     if app.config.get('DEMO_MODE', False):
         from flask import abort
-        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked, demo_uploads_are_allowed
+        from .demo_mode import demo_request_has_uploads, demo_request_is_blocked, demo_upload_rejection_reason
 
         from flask import session
         from flask_login import current_user, logout_user
@@ -153,8 +153,11 @@ def create_app(test_config=None):
                 abort(404)
             # Only small screenshot uploads on a test-run submission are allowed.
             # Other upload endpoints remain unavailable in the public demo.
-            if demo_request_has_uploads(request.files) and not demo_uploads_are_allowed(request.files, endpoint):
-                abort(404)
+            if demo_request_has_uploads(request.files):
+                rejection = demo_upload_rejection_reason(request.files, endpoint)
+                if rejection:
+                    app.logger.warning("Public demo upload rejected: endpoint=%s reason=%s", endpoint, rejection)
+                    abort(404)
 
             # Password-based login is not available in a public demo. Every
             # authenticated request must carry a live, server-validated token.
