@@ -43,7 +43,6 @@ def create_demo_identity(now=None, ttl_minutes=DEFAULT_TTL_MINUTES):
         last_seen_at=now,
     )
     db.session.add(demo_session)
-    db.session.commit()
     return user, raw_token
 
 
