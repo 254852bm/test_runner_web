@@ -73,7 +73,7 @@
             {% if current_user.is_authenticated %}
                 <div class="sidebar-user mb-3">
                     <div class="small text-muted">Вы вошли как</div>
-                    <div class="fw-semibold sidebar-email">{{ current_user.email }}</div>
+                    <div class="fw-semibold sidebar-email">{% if config.get('DEMO_MODE') %}Демонстрационный пользователь{% else %}{{ current_user.email }}{% endif %}</div>
                 </div>
 
                 <nav class="nav flex-column sidebar-nav">
