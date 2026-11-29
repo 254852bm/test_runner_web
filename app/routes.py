@@ -664,6 +664,8 @@ def edit_test_data_column(project_id, test_id, dataset_id, column_id):
                         secret_values[new_key] = secret_values.pop(old_key)
                         row.encrypted_values_json = encrypt_secret_values(secret_values)
             except ValueError as error:
+                if current_app.config.get('DEMO_MODE', False):
+                    current_app.logger.warning('Public demo test-run validation rejected: %s', error)
                 db.session.rollback()
                 flash(str(error), 'danger')
                 return redirect(target)
