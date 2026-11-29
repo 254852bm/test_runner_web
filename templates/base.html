@@ -29,8 +29,8 @@
                 <nav class="navbar-quick-links" aria-label="Быстрые ссылки">
                     <a href="{{ url_for('main.profile') }}"
                        class="{% if request.endpoint == 'main.profile' %}active{% endif %}">Личный кабинет</a>
-                    <a href="{{ url_for('support.index') }}"
-                       class="{% if request.endpoint and request.endpoint.startswith('support.') %}active{% endif %}">Поддержка</a>
+                    <a href="{{ url_for('demo.support_info') if config.get('DEMO_MODE') else url_for('support.index') }}"
+                       class="{% if (request.endpoint == 'demo.support_info') or (request.endpoint and request.endpoint.startswith('support.')) %}active{% endif %}">Поддержка</a>
                 </nav>
                 {% endif %}
 
@@ -82,7 +82,7 @@
                     <a class="nav-link {% if request.endpoint in ['main.projects', 'main.project_detail'] %}active{% endif %}"
                        href="{{ url_for('main.projects') }}">📁 Проекты</a>
                     <a class="nav-link {% if request.endpoint == 'main.profile' %}active{% endif %}" href="{{ url_for('main.profile') }}">👤 Личный кабинет</a>
-                    <a class="nav-link {% if request.endpoint and request.endpoint.startswith('support.') %}active{% endif %}" href="{{ url_for('support.index') }}">🎧 Поддержка</a>
+                    <a class="nav-link {% if request.endpoint == 'demo.support_info' or (request.endpoint and request.endpoint.startswith('support.')) %}active{% endif %}" href="{{ url_for('demo.support_info') if config.get('DEMO_MODE') else url_for('support.index') }}">🎧 Поддержка</a>
                     {% if is_site_admin %}<a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.index') }}">🛡️ Администрирование</a>{% endif %}
                     <a class="nav-link {% if request.endpoint == 'main.documentation' %}active{% endif %}"
                        href="{{ url_for('main.documentation') }}">📚 Документация</a>
