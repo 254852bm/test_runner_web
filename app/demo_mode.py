@@ -11,6 +11,14 @@ _BLOCKED_ENDPOINT_PREFIXES = (
 )
 
 
+
+def demo_request_has_uploads(files):
+    """Return True only when a multipart request contains an actual named file."""
+    return any(
+        bool((getattr(upload, 'filename', '') or '').strip())
+        for _, upload in files.items(multi=True)
+    )
+
 def demo_request_is_blocked(endpoint, path):
     """Return True for routes that must never be exposed in public demo mode."""
     normalized_path = (path or "/").rstrip("/") or "/"
