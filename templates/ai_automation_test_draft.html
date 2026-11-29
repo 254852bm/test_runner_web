@@ -9,12 +9,19 @@
     <a href="{{ url_for('main.test_detail', project_id=project.id, test_id=test.id) }}" class="btn btn-outline-secondary">← К тест-кейсу</a>
 </div>
 
-{% if not enabled %}
+{% if config.get('DEMO_MODE') %}
+<div class="alert alert-info" role="status">
+    Ознакомительный режим: эта страница показывает, как TestRun формирует автотест с ИИ для Java + JUnit 5.
+    В публичном демо отправка запросов, генерация и сохранение AI-результатов отключены.
+    В рабочем аккаунте используется собственный ключ AI-провайдера и подтверждение каждого платного запроса.
+</div>
+{% elif not enabled %}
 <div class="alert alert-info">Генерация автотестов пока отключена. Для неё требуется отдельное включение администратором.</div>
 {% elif not credential_available %}
 <div class="alert alert-warning">Подключите собственный AI-ключ в <a href="{{ url_for('ai_credentials.settings') }}">настройках AI</a>. Подключение ключа само по себе не запускает запрос.</div>
 {% endif %}
 
+{% if not config.get('DEMO_MODE') %}
 <div class="card mb-4">
     <div class="card-body">
         <h3 class="h5">Что будет передано ИИ</h3>
@@ -42,8 +49,9 @@
         </form>
     </div>
 </div>
+{% endif %}
 
-{% if draft %}
+{% if draft and not config.get('DEMO_MODE') %}
 <div class="alert alert-secondary">
     <strong>Черновик — проверьте перед использованием.</strong>
     {{ draft.summary }}
