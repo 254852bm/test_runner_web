@@ -54,6 +54,7 @@ def main():
 
     app = create_app({
         "DEMO_MODE": True,
+        "DEMO_DATABASE_URL": database_url,
         "SQLALCHEMY_DATABASE_URI": database_url,
         "INSTANCE_PATH": str(instance_path),
     })
