@@ -412,3 +412,15 @@ class AICredential(db.Model):
     )
 
     user = db.relationship('User', back_populates='ai_credential')
+
+
+class DemoSession(db.Model):
+    """Server-side lifetime record for one isolated public-demo session."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    last_seen_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    user = db.relationship('User', backref='demo_sessions')
