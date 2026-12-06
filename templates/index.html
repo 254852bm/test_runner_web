@@ -74,7 +74,7 @@ html[data-theme="dark"] .pl-step{background:#202f25}
           {% endif %}
           <a class="btn btn-outline-secondary btn-lg" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">Войти в TestRun</a>
         {% else %}
-          {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Попробовать бесплатно <span aria-hidden="true">→</span></a>{% endif %}
+          {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL').rstrip('/') }}/demo/enter">Попробовать демо <span aria-hidden="true">→</span></a>{% endif %}
           <a class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Начать работать</a>
           <a class="btn btn-link" href="{{ url_for('auth.login') }}">Уже есть аккаунт? Войти</a>
         {% endif %}
@@ -122,7 +122,7 @@ html[data-theme="dark"] .pl-step{background:#202f25}
         {% if current_user.is_authenticated %}<a class="btn btn-success btn-lg" href="{{ url_for('main.dashboard') }}">Открыть демо <span aria-hidden="true">→</span></a>
         {% else %}<form action="{{ url_for('demo.start') }}" method="post" class="m-0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-success btn-lg">Начать демо <span aria-hidden="true">→</span></button></form>{% endif %}
       {% else %}
-        {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Попробовать бесплатно <span aria-hidden="true">→</span></a>{% endif %}
+        {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL').rstrip('/') }}/demo/enter">Попробовать демо <span aria-hidden="true">→</span></a>{% endif %}
       {% endif %}
     </div>
   </section>
