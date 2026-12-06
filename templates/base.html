@@ -29,8 +29,8 @@
                 </button>
 
                 {% if current_user.is_authenticated and config.get('DEMO_MODE') %}
-                <a class="demo-return-top" href="{{ url_for('main.dashboard') }}">
-                    <span aria-hidden="true">↗</span> В рабочую область демо
+                <a class="demo-return-top" href="{{ url_for('main.index') }}">
+                    <span aria-hidden="true">↗</span> Главная демо
                 </a>
                 <a class="demo-return-top" href="{{ config.get('PUBLIC_APP_REGISTER_URL', 'https://testrun.pro/auth/register') }}">
                     Перейти к регистрации
