@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 gap-2 flex-wrap">
+<section class="history-page-hero mb-4">
     <div>
-        <h2 class="mb-1">История прогонов</h2>
-        <p class="text-muted mb-0">Проект: {{ project.name }}</p>
+        <div class="dashboard-eyebrow">RUN HISTORY</div>
+        <h1 class="mb-1">История прогонов</h1>
+        <p class="text-muted mb-0">Проект: <strong>{{ project.name }}</strong> · {{ runs|length }} результатов</p>
     </div>
-    <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-secondary">Назад к проекту</a>
-</div>
+    <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-outline-secondary">← К проекту</a>
+</section>
 
 {% if runs %}
     <div class="run-history-list" id="runHistoryList">
         {% for run in runs %}
-            <article class="run-history-item list-group-item mb-2" {% if loop.index > 5 %}hidden data-older-run="true"{% endif %}>
+            <article class="run-history-item list-group-item" {% if loop.index > 5 %}hidden data-older-run="true"{% endif %}>
                 <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
                     <div class="flex-grow-1 min-width-0">
                         <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
@@ -112,6 +113,11 @@
         </script>
     {% endif %}
 {% else %}
-    <div class="alert alert-info">История пока пуста.</div>
+    <div class="dashboard-empty-state">
+        <div class="empty-state-icon">◷</div>
+        <h3>История пока пуста</h3>
+        <p>Запустите тест-кейсы проекта — результаты появятся здесь.</p>
+        <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="btn btn-primary">Запустить тесты</a>
+    </div>
 {% endif %}
 {% endblock %}
