@@ -26,6 +26,7 @@
             <button type="submit" class="btn btn-success btn-lg">Попробовать демо</button>
         </form>
         <p class="small landing-quiet mt-3 mb-0">Без регистрации · 30 минут · отдельное временное пространство.</p>
+        <p class="small mt-2 mb-0">Уже есть аккаунт? <a href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">Войти в основной TestRun</a></p>
         {% else %}
         <div class="landing-cta">
             {% if config.get('PUBLIC_DEMO_URL') %}
