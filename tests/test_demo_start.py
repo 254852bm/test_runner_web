@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app, db
 from app.demo_sessions import get_active_demo_session
-from app.models import DemoSession, DemoStartAttempt, Project, TestCase, TestStep, TestStepScreenshot, TestRun, User
+from app.models import DemoSession, DemoStartAttempt, Project, TestCase, TestStep, TestStepScreenshot, TestRun, StepRun, User
 
 
 @pytest.fixture()
@@ -123,6 +123,16 @@ def test_demo_seed_provides_dashboard_status_filters(demo_app, monkeypatch):
         runs = TestRun.query.filter_by(user_id=user_id).all()
         assert {run.status for run in runs} == {"PASS", "FAIL", "SKIP"}
         assert len(runs) == 3
+        assert StepRun.query.join(TestRun).filter(TestRun.user_id == user_id).count() == 9
+        step_statuses = {
+            run.status: [step.status for step in run.step_runs]
+            for run in runs
+        }
+        assert step_statuses == {
+            "PASS": ["PASS", "PASS", "PASS"],
+            "FAIL": ["PASS", "FAIL", "PASS"],
+            "SKIP": ["PASS", "SKIP", "SKIP"],
+        }
 
     demo_comments = {
         "PASS": "Демонстрационный успешный прогон",
