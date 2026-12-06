@@ -88,7 +88,7 @@
                     <div class="fw-semibold sidebar-email">{% if config.get('DEMO_MODE') %}Демонстрационный пользователь{% else %}{{ current_user.email }}{% endif %}</div>
                 </div>
                 {% if config.get('DEMO_MODE') %}
-                <a class="btn btn-success w-100 mb-3" href="{{ url_for('main.dashboard') }}">← Вернуться в демо</a>
+                <a class="btn btn-success w-100 mb-3" href="{{ url_for('main.index') }}">← Вернуться на главную демо</a>
                 {% endif %}
 
                 <nav class="nav flex-column sidebar-nav">
