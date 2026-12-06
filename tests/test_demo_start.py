@@ -235,7 +235,7 @@ def test_demo_entry_page_auto_submits_the_csrf_protected_start_form(demo_app):
     assert b'action="/demo/start"' in response.data
     assert b'name="csrf_token"' in response.data
     assert b'requestSubmit()' in response.data
-    assert b"Открываем демо TestRun" in response.data
+    assert "Открываем демо TestRun".encode("utf-8") in response.data
 
 
 def test_active_demo_can_return_to_demo_landing(demo_app, monkeypatch):
