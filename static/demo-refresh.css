@@ -138,3 +138,86 @@ html[data-theme="dark"] .form-control, html[data-theme="dark"] .form-select { ba
 html[data-theme="dark"] .landing-final { background: #203328; border-color: var(--demo-line); }
 html[data-theme="dark"] .project-test-count { background: #294434; color: #b8ddc4; }
 html[data-theme="dark"] .btn-outline-secondary { color: #d5e0d8; border-color: #617468; }
+
+/* Cohesive workspace layer: applied to every screen in the public demo. */
+.demo-return-top {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .58rem .85rem; border: 1px solid rgba(220,239,225,.3);
+  border-radius: 999px; color: #f2f8f3; background: rgba(255,255,255,.09);
+  text-decoration: none; font-size: .84rem; font-weight: 650; white-space: nowrap;
+}
+.demo-return-top:hover { color: #fff; background: rgba(255,255,255,.17); }
+.demo-context-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .72rem 1rem; margin: 0 0 1.6rem; border: 1px solid #dce9df;
+  border-radius: 12px; background: linear-gradient(105deg,#f0f6f1,#fbfdfb);
+  color: #42584a; font-size: .84rem;
+}
+.demo-context-copy { display: flex; align-items: center; gap: .65rem; }
+.demo-context-copy strong { color: #245c3e; }
+.demo-context-dot { width: 8px; height: 8px; border-radius: 50%; background: #399765; box-shadow: 0 0 0 4px rgba(57,151,101,.12); }
+.demo-context-note { color: #77877c; }
+.demo-context-bar a { color: #236b4b; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.demo-context-bar a:hover { text-decoration: underline; }
+.app-content > .d-flex.justify-content-between:first-of-type { margin-bottom: 1.65rem !important; }
+.app-content > .d-flex:first-child h2,
+.app-content > .row:first-child h2 { margin-bottom: .35rem; }
+.app-content .list-group { gap: .65rem; }
+.app-content .list-group-item {
+  border: 1px solid var(--demo-line); border-radius: 12px !important;
+  padding: 1.1rem 1.2rem; background: var(--demo-card);
+}
+.app-content .list-group-item + .list-group-item { border-top-width: 1px; }
+.project-list-table, .table-responsive { border-radius: 12px; }
+.project-list-table .table { margin-bottom: 0; }
+.project-list-table tbody tr:hover, .app-content .table-striped tbody tr:hover { background: #f5f9f5; }
+.project-row-actions { display: flex; justify-content: flex-end; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.project-row-actions form { margin: 0; }
+.test-case-title { color: var(--demo-ink); font-weight: 680; }
+.test-case-text { color: var(--demo-muted); line-height: 1.65; overflow-wrap: anywhere; }
+.step-card, .app-content .card .card { border-radius: 12px !important; }
+.app-content .card-header { background: #f7faf7; padding: 1rem 1.2rem; }
+.app-content .form-label { color: #43564a; font-weight: 650; font-size: .9rem; }
+.app-content .form-text { color: #78877d; line-height: 1.5; }
+.app-content textarea.form-control { min-height: 92px; }
+.app-content .action-buttons { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.app-content .action-buttons .btn { margin: 0; }
+.app-content .pagination .page-link { border-radius: 8px; margin: 0 .12rem; color: #286344; border-color: var(--demo-line); }
+.app-content .pagination .active .page-link { background: #236b4b; border-color: #236b4b; color: white; }
+.app-content details > summary { cursor: pointer; }
+.run-history-item { padding: 1.15rem 1.25rem !important; }
+.run-history-item[hidden] { display: none !important; }
+.run-history-details summary { list-style: none; }
+.run-history-details summary::-webkit-details-marker { display: none; }
+.step-screenshot-gallery img { border-radius: 9px; border: 1px solid var(--demo-line); }
+.app-content .alert-info { color: #315a43; background: #edf5ef; border-color: #d7e8dc; }
+.app-content .alert-warning { color: #755c25; background: #fff8e7; border-color: #f0e2bc; }
+.app-content .alert-danger { color: #8a3838; background: #fff0ef; border-color: #f0d4d1; }
+.app-content .alert-success { color: #285d40; background: #edf7f0; border-color: #d5e9db; }
+.app-content .btn-outline-danger { border-color: #e3b8b5; color: #a34540; }
+.app-content .btn-outline-danger:hover { background: #fff0ef; color: #873632; }
+.app-content .btn-danger { background: #b94d48; border-color: #b94d48; }
+.app-content .btn-secondary { background: #66746b; border-color: #66746b; }
+.app-content .btn-outline-dark { color: #45554a; border-color: #b9c7bd; }
+.app-content .border { border-color: var(--demo-line) !important; }
+.app-content code { color: #276344; background: #eef5f0; padding: .12rem .32rem; border-radius: 5px; }
+@media (max-width: 767.98px) {
+  .demo-return-top { padding: .48rem .62rem; font-size: .75rem; }
+  .demo-context-bar { align-items: flex-start; flex-direction: column; gap: .4rem; }
+  .demo-context-note { display: block; margin-top: .12rem; }
+  .app-content { margin-top: 1rem !important; }
+  .project-row-actions { justify-content: flex-start; }
+  .app-content .action-buttons > .btn { flex: 1 1 auto; }
+}
+html[data-theme="dark"] .demo-context-bar { background: #203328; border-color: var(--demo-line); color: #c9d8ce; }
+html[data-theme="dark"] .demo-context-copy strong, html[data-theme="dark"] .demo-context-bar a { color: #b8ddc4; }
+html[data-theme="dark"] .demo-context-note { color: #a8b7ad; }
+html[data-theme="dark"] .app-content .card-header { background: #202f25; }
+html[data-theme="dark"] .app-content .form-label { color: #cbd9cf; }
+html[data-theme="dark"] .app-content .table-striped tbody tr:hover,
+html[data-theme="dark"] .project-list-table tbody tr:hover { background: #223328; }
+html[data-theme="dark"] .app-content .alert-info { color: #c4dfcd; background: #20392a; border-color: #385b43; }
+html[data-theme="dark"] .app-content .alert-warning { color: #e8d7a7; background: #3a3220; border-color: #5e4d2a; }
+html[data-theme="dark"] .app-content .alert-danger { color: #edc0bc; background: #3b2524; border-color: #69403d; }
+html[data-theme="dark"] .app-content .alert-success { color: #c0e0ca; background: #20392a; border-color: #385b43; }
+html[data-theme="dark"] .app-content code { color: #b8ddc4; background: #263d2e; }
