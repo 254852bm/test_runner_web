@@ -75,6 +75,9 @@
                     <div class="small text-muted">Вы вошли как</div>
                     <div class="fw-semibold sidebar-email">{% if config.get('DEMO_MODE') %}Демонстрационный пользователь{% else %}{{ current_user.email }}{% endif %}</div>
                 </div>
+                {% if config.get('DEMO_MODE') %}
+                <a class="btn btn-success w-100 mb-3" href="{{ url_for('main.dashboard') }}">← Вернуться в демо</a>
+                {% endif %}
 
                 <nav class="nav flex-column sidebar-nav">
                     <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
@@ -86,8 +89,9 @@
                     {% if is_site_admin %}<a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.index') }}">🛡️ Администрирование</a>{% endif %}
                     <a class="nav-link {% if request.endpoint == 'main.documentation' %}active{% endif %}"
                        href="{{ url_for('main.documentation') }}">📚 Документация</a>
-                    <a class="nav-link {% if request.endpoint in ['main.api_tokens'] %}active{% endif %}"
-                       href="{{ url_for('main.api_tokens') }}">🔑 API-токены</a>
+                    <a class="nav-link {% if request.endpoint in ['main.api_tokens', 'demo.feature_info'] %}active{% endif %}"
+                       href="{{ url_for('demo.feature_info', feature='api-tokens') if config.get('DEMO_MODE') else url_for('main.api_tokens') }}">🔑 API-токены</a>
+                    <a class="nav-link" href="{{ url_for('demo.feature_info', feature='ai-credentials') if config.get('DEMO_MODE') else url_for('ai_credentials.settings') }}">✦ Настроить AI-ключ</a>
                 </nav>
 
                 <div class="sidebar-divider"></div>
@@ -104,10 +108,14 @@
                 </div>
             {% else %}
                 <nav class="nav flex-column sidebar-nav">
+                    {% if config.get('DEMO_MODE') %}
+                    <a class="nav-link" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">🔑 Войти в основной TestRun</a>
+                    {% else %}
                     <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
                        href="{{ url_for('auth.login') }}">🔑 Войти</a>
                     <a class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}"
                        href="{{ url_for('auth.register') }}">📝 Регистрация</a>
+                    {% endif %}
                 </nav>
             {% endif %}
         </div>
