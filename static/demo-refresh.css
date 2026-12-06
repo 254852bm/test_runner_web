@@ -463,3 +463,23 @@ html[data-theme="dark"] .project-test-precondition p { color:#a8b7ad; }
   .project-selection-bar { align-items:stretch; flex-direction:column; }
   .project-selection-bar .btn { width:100%; }
 }
+
+/* Test case authoring forms */
+.test-form-page { max-width:940px; }
+.test-form-page > .d-flex { padding:1.15rem 1.3rem; margin-bottom:1.2rem !important; border:1px solid var(--demo-line); border-radius:14px; background:var(--demo-card); }
+.test-form-page h1 { font-size:clamp(1.55rem,2.7vw,2rem); letter-spacing:-.045em; }
+.test-form-page form > .mb-3, .test-form-page form > section { margin-bottom:1rem !important; }
+.test-form-page form > .mb-3 { padding:1rem 1.1rem; border:1px solid var(--demo-line); border-radius:12px; background:var(--demo-card); }
+.test-form-page .form-label { color:#526459; font-size:.84rem; font-weight:680; }
+.test-form-page .step-card { border-radius:13px !important; }
+.test-form-page .step-card .card-body { padding:1.1rem; }
+.test-form-page .step-card > .card-body > .d-flex:first-child { padding-bottom:.7rem; margin-bottom:.8rem; border-bottom:1px solid var(--demo-line); }
+.test-form-page .step-number { display:inline-grid; place-items:center; min-width:27px; height:27px; border-radius:8px; background:#eaf3ed; color:#286344; font-weight:750; }
+.test-form-page .action-buttons { padding-top:1rem; }
+html[data-theme="dark"] .test-form-page > .d-flex, html[data-theme="dark"] .test-form-page form > .mb-3 { background:var(--demo-card); border-color:var(--demo-line); }
+html[data-theme="dark"] .test-form-page .form-label { color:#c3d0c7; }
+html[data-theme="dark"] .test-form-page .step-number { background:#294434; color:#b8ddc4; }
+@media (max-width: 640px) {
+  .test-form-page > .d-flex { align-items:flex-start !important; }
+  .test-form-page form > .mb-3 { padding:.85rem; }
+}
