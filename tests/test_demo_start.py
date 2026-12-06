@@ -226,3 +226,22 @@ def test_expired_demo_session_is_logged_out(demo_app, monkeypatch):
     response = client.get("/dashboard", follow_redirects=False)
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
+
+
+def test_demo_entry_page_auto_submits_the_csrf_protected_start_form(demo_app):
+    client = demo_app.test_client()
+    response = client.get("/demo/enter")
+    assert response.status_code == 200
+    assert b'action="/demo/start"' in response.data
+    assert b'name="csrf_token"' in response.data
+    assert b'requestSubmit()' in response.data
+    assert b"Открываем демо TestRun" in response.data
+
+
+def test_active_demo_can_return_to_demo_landing(demo_app, monkeypatch):
+    client = demo_app.test_client()
+    assert _start_demo(client, monkeypatch).status_code == 302
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "Вернуться на главную демо".encode("utf-8") in response.data
+    assert b'href="/"' in response.data
