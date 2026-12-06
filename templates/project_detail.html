@@ -19,13 +19,13 @@
 </section>
 
 {% if tests %}
-<form method="GET" action="{{ url_for('main.run_tests', project_id=project.id) }}" id="testSelectionForm">
-    <div class="project-selection-bar">
+<form method="GET" action="{{ url_for('main.run_tests', project_id=project.id) }}" id="testSelectionForm"></form>
+<div class="project-selection-bar">
         <div>
             <strong>Выберите тест-кейсы для прогона</strong>
             <div class="text-muted small">Отметьте один или несколько тестов, чтобы запустить выбранные</div>
         </div>
-        <button type="submit" class="btn btn-success">▶ Запустить выбранные</button>
+        <button type="submit" form="testSelectionForm" class="btn btn-success">▶ Запустить выбранные</button>
     </div>
 
     <div class="project-test-grid">
@@ -33,7 +33,7 @@
         <article class="project-test-card">
             <div class="project-test-card-top">
                 <div class="form-check">
-                    <input class="form-check-input test-select" type="checkbox" name="test_id" value="{{ test.id }}" id="test-{{ test.id }}">
+                    <input class="form-check-input test-select" type="checkbox" name="test_id" value="{{ test.id }}" id="test-{{ test.id }}" form="testSelectionForm">
                     <label class="form-check-label" for="test-{{ test.id }}">Выбрать для прогона</label>
                 </div>
                 <span class="project-test-id">#{{ test.id }}</span>
@@ -55,7 +55,6 @@
         </article>
         {% endfor %}
     </div>
-</form>
 {% else %}
 <div class="dashboard-empty-state">
     <div class="empty-state-icon">▧</div>
@@ -74,7 +73,7 @@
     const form = document.getElementById('testSelectionForm');
     if (!form) return;
     form.addEventListener('submit', function (event) {
-        const selected = form.querySelectorAll('.test-select:checked');
+        const selected = document.querySelectorAll('.test-select:checked');
         if (!selected.length) {
             event.preventDefault();
             alert('Выберите хотя бы один тест-кейс.');
