@@ -32,6 +32,9 @@
                 <a class="demo-return-top" href="{{ url_for('main.dashboard') }}">
                     <span aria-hidden="true">↗</span> В рабочую область демо
                 </a>
+                <a class="demo-return-top" href="{{ config.get('PUBLIC_APP_REGISTER_URL', 'https://testrun.pro/auth/register') }}">
+                    Перейти к регистрации
+                </a>
                 {% endif %}
 
                 {% if current_user.is_authenticated %}
@@ -122,7 +125,8 @@
             {% else %}
                 <nav class="nav flex-column sidebar-nav">
                     {% if config.get('DEMO_MODE') %}
-                    <a class="nav-link" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">🔑 Войти в основной TestRun</a>
+                    <a class="nav-link" href="{{ config.get('PUBLIC_APP_REGISTER_URL', 'https://testrun.pro/auth/register') }}">📝 Перейти к регистрации</a>
+                    <a class="nav-link" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">🔑 Уже есть аккаунт? Войти</a>
                     {% else %}
                     <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
                        href="{{ url_for('auth.login') }}">🔑 Войти</a>
@@ -141,7 +145,10 @@
                 <span class="demo-context-dot"></span>
                 <span><strong>Демо-среда</strong><span class="demo-context-note"> Учебные данные · безопасный режим</span></span>
             </div>
-            <a href="{{ url_for('main.dashboard') }}">К панели управления <span aria-hidden="true">→</span></a>
+            <div class="demo-context-actions">
+                <a href="{{ config.get('PUBLIC_APP_REGISTER_URL', 'https://testrun.pro/auth/register') }}">Перейти к регистрации</a>
+                <a href="{{ url_for('main.dashboard') }}">К панели управления <span aria-hidden="true">→</span></a>
+            </div>
         </div>
         {% endif %}
         {% with messages = get_flashed_messages(with_categories=true) %}
