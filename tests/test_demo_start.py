@@ -149,7 +149,7 @@ def test_demo_feature_pages_are_available_but_sensitive_settings_stay_blocked(de
     ]:
         response = client.get(path)
         assert response.status_code == 200
-        assert b"Вернуться в демо" in response.data
+        assert "Вернуться в демо".encode("utf-8") in response.data
 
     assert client.get("/settings/api").status_code == 404
     assert client.get("/settings/ai-credentials").status_code == 404
