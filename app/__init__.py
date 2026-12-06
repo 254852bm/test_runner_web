@@ -173,7 +173,7 @@ def create_app(test_config=None):
                 if not active or str(active.user_id) != str(session.get('_user_id', '')):
                     logout_user()
                     session.clear()
-                    if endpoint not in {'main.index', 'demo.start'}:
+                    if endpoint not in {'main.index', 'demo.start', 'demo.enter'}:
                         flash('Демо-сессия завершилась. Запустите демо ещё раз.', 'info')
                         return redirect(url_for('main.index'))
             elif session.get('demo_token'):
