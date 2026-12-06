@@ -1,230 +1,145 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-4">
-    <div>
-        <h2 class="mb-1">Панель управления</h2>
-        <div class="text-muted">Обзор результатов тестирования</div>
+<section class="dashboard-hero mb-4">
+    <div class="dashboard-hero-copy">
+        <div class="dashboard-eyebrow">TESTRUN · WORKSPACE</div>
+        <h1>Панель управления</h1>
+        <p>Все проекты и результаты тестирования — в одном месте.</p>
     </div>
-    <div class="action-buttons">
-        <a href="{{ url_for('main.projects') }}" class="btn btn-outline-primary">Все проекты</a>
-        <a href="{{ url_for('main.create_project') }}" class="btn btn-primary">+ Новый проект</a>
+    <div class="dashboard-hero-actions">
+        <a href="{{ url_for('main.projects') }}" class="btn btn-outline-primary">Мои проекты</a>
+        <a href="{{ url_for('main.create_project') }}" class="btn btn-primary">＋ Новый проект</a>
     </div>
-</div>
+</section>
 
-<div class="row g-2 g-lg-3 mb-4 dashboard-stats">
-    {% for status, label, icon in [('PASS', 'Пройдено', '✓'), ('FAIL', 'Не пройдено', '×'), ('SKIP', 'Пропущено', '–')] %}
-    <div class="col-6 col-xl-3">
-        <a href="{{ url_for('main.dashboard', status=status) }}" class="text-decoration-none text-reset">
-            <div class="card dashboard-stat-card dashboard-stat-card--{{ status|lower }} h-100 {% if status_filter == status %}dashboard-stat-card--active{% endif %}">
-                <div class="card-body py-3 px-3">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                        <div class="min-w-0">
-                            <div class="small text-muted fw-semibold">{{ label }}</div>
-                            <div class="dashboard-stat-value mt-1">{{ stats[status] }}</div>
-                        </div>
-                        <span class="dashboard-stat-icon" aria-hidden="true">{{ icon }}</span>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
+<section class="dashboard-metrics mb-4" aria-label="Сводка прогонов">
+    {% for status, label, icon, hint in [('PASS', 'Пройдено', '✓', 'Успешные проверки'), ('FAIL', 'Не пройдено', '!', 'Требуют внимания'), ('SKIP', 'Пропущено', '–', 'Не запускались'), ('TOTAL', 'Всего прогонов', '↗', 'За всё время')] %}
+    <a href="{{ url_for('main.dashboard', status=status) if status != 'TOTAL' else url_for('main.dashboard') }}"
+       class="metric-card metric-card--{{ status|lower }} {% if (status == 'TOTAL' and not status_filter) or status_filter == status %}is-active{% endif %}">
+        <div class="metric-card-top"><span>{{ label }}</span><span class="metric-icon" aria-hidden="true">{{ icon }}</span></div>
+        <div class="metric-value">{{ stats[status] }}</div>
+        <div class="metric-hint">{{ hint }}</div>
+    </a>
     {% endfor %}
-    <div class="col-6 col-xl-3">
-        <a href="{{ url_for('main.dashboard') }}" class="text-decoration-none text-reset">
-            <div class="card dashboard-stat-card dashboard-stat-card--total h-100 {% if not status_filter %}dashboard-stat-card--active{% endif %}">
-                <div class="card-body py-3 px-3">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                        <div class="min-w-0">
-                            <div class="small text-muted fw-semibold">Всего прогонов</div>
-                            <div class="dashboard-stat-value mt-1">{{ stats.TOTAL }}</div>
-                        </div>
-                        <span class="dashboard-stat-icon" aria-hidden="true">Σ</span>
-                    </div>
-                </div>
-            </div>
-        </a>
-    </div>
-</div>
+</section>
 
 {% if status_filter %}
-<div class="alert alert-info">Сейчас показаны только прогоны со статусом <strong>{{ status_filter }}</strong>. <a href="{{ url_for('main.dashboard') }}">Показать все</a></div>
+<div class="dashboard-filter-note">
+    <span>Фильтр: <strong>{{ {'PASS': 'Пройдено', 'FAIL': 'Не пройдено', 'SKIP': 'Пропущено'}.get(status_filter, status_filter) }}</strong></span>
+    <a href="{{ url_for('main.dashboard') }}">Сбросить фильтр ×</a>
+</div>
 {% endif %}
 
-<div class="row g-4 mb-4">
-    <div class="col-lg-5">
-        <div class="card h-100 dashboard-chart-card">
-            <div class="card-body">
-                <h5 class="card-title mb-1">Результаты прогонов</h5>
-                <p class="text-muted small mb-3">Общее распределение</p>
-                <div class="dashboard-chart-wrap dashboard-doughnut-wrap">
-                    <canvas id="statusChart"></canvas>
-                </div>
-            </div>
+<section class="dashboard-analytics mb-5">
+    <article class="dashboard-panel dashboard-chart-panel">
+        <div class="panel-heading">
+            <div><h2>Результаты прогонов</h2><p>Соотношение статусов</p></div>
+            <span class="panel-kicker">ОБЩАЯ СВОДКА</span>
         </div>
-    </div>
-    <div class="col-lg-7">
-        <div class="card h-100 dashboard-chart-card">
-            <div class="card-body">
-                <h5 class="card-title mb-1">Тесты по проектам</h5>
-                <p class="text-muted small mb-3">Количество тест-кейсов</p>
-                <div class="dashboard-chart-wrap">
-                    <canvas id="projectChart"></canvas>
-                </div>
-            </div>
+        <div class="dashboard-chart-wrap dashboard-doughnut-wrap"><canvas id="statusChart"></canvas></div>
+    </article>
+    <article class="dashboard-panel dashboard-chart-panel">
+        <div class="panel-heading">
+            <div><h2>Активность проектов</h2><p>Количество тест-кейсов в проектах</p></div>
+            <span class="panel-kicker">ПО ПРОЕКТАМ</span>
         </div>
-    </div>
-</div>
+        <div class="dashboard-chart-wrap"><canvas id="projectChart"></canvas></div>
+    </article>
+</section>
 
-<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-    <div>
-        <h4 class="mb-1">Последние проекты</h4>
-        <div class="text-muted small">Пять недавно созданных проектов</div>
+<section class="mb-5">
+    <div class="section-heading">
+        <div><div class="dashboard-eyebrow">ВАША РАБОТА</div><h2>Проекты</h2><p>Быстрый доступ к недавним проектам</p></div>
+        <a href="{{ url_for('main.projects') }}" class="section-link">Все проекты <span aria-hidden="true">→</span></a>
     </div>
-    <a href="{{ url_for('main.projects') }}" class="btn btn-sm btn-outline-primary">Все проекты</a>
-</div>
-<div class="row g-2 g-lg-3 mb-4 dashboard-projects">
-{% for project in projects %}
-    <div class="col-12 col-md-4">
-        <div class="card h-100 project-dashboard-card">
-            <div class="card-body d-flex flex-column p-3">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <h5 class="project-name project-dashboard-title mb-0">{{ project.name }}</h5>
-                    <span class="project-test-count" title="{{ project.test_cases|length }} тест-кейсов">
-                        {{ project.test_cases|length }} <span>тест-к.</span>
-                    </span>
-                </div>
-                <div class="action-buttons mt-auto">
-                    <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-sm btn-primary">Открыть</a>
-                    <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="btn btn-sm btn-success">Запустить прогон</a>
-                </div>
+    <div class="dashboard-project-grid">
+        {% for project in projects %}
+        <article class="workspace-project-card">
+            <div class="workspace-project-mark" aria-hidden="true">{{ project.name[:1]|upper }}</div>
+            <div class="workspace-project-content">
+                <h3>{{ project.name }}</h3>
+                <p>{{ project.test_cases|length }} тест-кейсов</p>
             </div>
+            <div class="workspace-project-actions">
+                <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">Открыть проект</a>
+                <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="project-run-link" title="Запустить прогон" aria-label="Запустить прогон проекта {{ project.name }}">▶</a>
+            </div>
+        </article>
+        {% else %}
+        <div class="dashboard-empty-state">
+            <div class="empty-state-icon">▧</div><h3>Начните с первого проекта</h3>
+            <p>Создайте проект, добавьте тест-кейсы и запустите первый прогон.</p>
+            <a href="{{ url_for('main.create_project') }}" class="btn btn-primary">Создать проект</a>
         </div>
+        {% endfor %}
     </div>
-{% else %}
-    <div class="col-12">
-        <div class="alert alert-info mb-0">
-            Проектов пока нет.
-            <a href="{{ url_for('main.create_project') }}" class="alert-link">Создать проект</a>
-        </div>
-    </div>
-{% endfor %}
-</div>
+</section>
 
-<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-    <div>
-        <h4 class="mb-1">Последние прогоны</h4>
-        <div class="text-muted small">Последние 20 результатов</div>
+<section class="mb-4">
+    <div class="section-heading">
+        <div><div class="dashboard-eyebrow">ПОСЛЕДНЯЯ АКТИВНОСТЬ</div><h2>История прогонов</h2><p>Последние результаты выполнения тестов</p></div>
     </div>
-    {% if status_filter %}
-        <a href="{{ url_for('main.dashboard') }}" class="btn btn-sm btn-outline-secondary">Сбросить фильтр</a>
-    {% endif %}
-</div>
-<div class="table-responsive">
-<table class="table table-striped align-middle">
-<thead><tr><th>Источник</th><th>Тест</th><th>Статус</th><th>Комментарий</th><th>Дата</th></tr></thead>
-<tbody>
-{% for run in runs %}
-<tr>
-    <td>
-        {% if run.source == 'auto' %}
-            <span title="Автоматический прогон">🤖 auto</span>
-        {% else %}
-            <span title="Ручной прогон">👤 manual</span>
-        {% endif %}
-    </td>
-    <td class="test-case-title">{{ run.test_case.title if run.test_case else 'Тест удалён' }}</td>
-    <td>
-        {% if run.status == 'PASS' %}
-            <span class="badge text-bg-success">Пройден</span>
-        {% elif run.status == 'FAIL' %}
-            <span class="badge text-bg-danger">Не пройден</span>
-        {% else %}
-            <span class="badge text-bg-secondary">Пропущен</span>
-        {% endif %}
-    </td>
-    <td class="test-case-text">{{ run.comment or '—' }}</td>
-    <td>{{ run.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
-</tr>
-{% else %}
-<tr><td colspan="5" class="text-muted">Прогонов с таким статусом пока нет.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
+    <div class="dashboard-panel dashboard-runs-panel">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 dashboard-runs-table">
+                <thead><tr><th>Тест-кейс</th><th>Тип</th><th>Результат</th><th>Комментарий</th><th>Дата</th></tr></thead>
+                <tbody>
+                {% for run in runs %}
+                <tr>
+                    <td><span class="run-title">{{ run.test_case.title if run.test_case else 'Тест удалён' }}</span></td>
+                    <td><span class="run-source">{{ 'Автоматический' if run.source == 'auto' else 'Ручной' }}</span></td>
+                    <td>
+                        {% if run.status == 'PASS' %}<span class="run-status run-status--pass">✓ Пройден</span>
+                        {% elif run.status == 'FAIL' %}<span class="run-status run-status--fail">! Не пройден</span>
+                        {% else %}<span class="run-status run-status--skip">– Пропущен</span>{% endif %}
+                    </td>
+                    <td class="run-comment">{{ run.comment or '—' }}</td>
+                    <td class="run-date">{{ run.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="dashboard-table-empty">Прогонов с таким статусом пока нет.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if status_filter %}<div class="dashboard-table-footer"><a href="{{ url_for('main.dashboard') }}">Показать все результаты</a></div>{% endif %}
+    </div>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 (function () {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#e9ecef' : '#212529';
-    const mutedColor = isDark ? '#adb5bd' : '#6c757d';
-    const gridColor = isDark ? '#3a3a3a' : '#dee2e6';
-
+    const textColor = isDark ? '#e9ecef' : '#34463a';
+    const mutedColor = isDark ? '#adb5bd' : '#718077';
+    const gridColor = isDark ? '#3a4b40' : '#e8eee9';
     const statusCanvas = document.getElementById('statusChart');
     if (statusCanvas) {
         new Chart(statusCanvas, {
             type: 'doughnut',
             data: {
                 labels: ['Пройдено', 'Не пройдено', 'Пропущено'],
-                datasets: [{
-                    data: [{{ stats.PASS }}, {{ stats.FAIL }}, {{ stats.SKIP }}],
-                    backgroundColor: ['#198754', '#dc3545', '#6c757d'],
-                    borderWidth: 0
-                }]
+                datasets: [{ data: [{{ stats.PASS }}, {{ stats.FAIL }}, {{ stats.SKIP }}],
+                    backgroundColor: ['#398b60', '#c96560', '#a4ada7'], borderWidth: 0, hoverOffset: 5 }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '68%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { color: textColor, usePointStyle: true, padding: 18 }
-                    }
-                }
-            }
+            options: { responsive: true, maintainAspectRatio: false, cutout: '74%',
+                plugins: { legend: { position: 'bottom', labels: { color: textColor, usePointStyle: true, pointStyle: 'circle', padding: 20 } } } }
         });
     }
-
     const projectCanvas = document.getElementById('projectChart');
     if (projectCanvas) {
         new Chart(projectCanvas, {
             type: 'bar',
             data: {
-                labels: [
-                    {% for project in projects %}
-                    {{ project.name|tojson }}{% if not loop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                datasets: [{
-                    label: 'Тест-кейсы',
-                    data: [
-                        {% for project in projects %}
-                        {{ project.test_cases|length }}{% if not loop.last %},{% endif %}
-                        {% endfor %}
-                    ],
-                    backgroundColor: '#6f9b7b',
-                    borderRadius: 6
-                }]
+                labels: [{% for project in projects %}{{ project.name|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+                datasets: [{ label: 'Тест-кейсы',
+                    data: [{% for project in projects %}{{ project.test_cases|length }}{% if not loop.last %},{% endif %}{% endfor %}],
+                    backgroundColor: '#78a88a', hoverBackgroundColor: '#397c56', borderRadius: 7, maxBarThickness: 38 }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        ticks: { color: mutedColor },
-                        grid: { color: gridColor }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: { color: mutedColor, precision: 0 },
-                        grid: { color: gridColor }
-                    }
-                },
-                plugins: {
-                    legend: { display: false }
-                }
-            }
+            options: { responsive: true, maintainAspectRatio: false,
+                scales: { x: { ticks: { color: mutedColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: mutedColor, precision: 0 }, grid: { color: gridColor } } },
+                plugins: { legend: { display: false } } }
         });
     }
 })();
