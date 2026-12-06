@@ -124,14 +124,20 @@ def test_demo_seed_provides_dashboard_status_filters(demo_app, monkeypatch):
         assert {run.status for run in runs} == {"PASS", "FAIL", "SKIP"}
         assert len(runs) == 3
 
-    for status, expected_comment in [
-        ("PASS", "Демонстрационный успешный прогон"),
-        ("FAIL", "Демонстрационный прогон с ошибкой"),
-        ("SKIP", "Демонстрационный частично пропущенный прогон"),
-    ]:
+    demo_comments = {
+        "PASS": "Демонстрационный успешный прогон",
+        "FAIL": "Демонстрационный прогон с ошибкой",
+        "SKIP": "Демонстрационный частично пропущенный прогон",
+    }
+    for status, expected_comment in demo_comments.items():
         response = client.get(f"/dashboard?status={status}")
         assert response.status_code == 200
         assert expected_comment.encode("utf-8") in response.data
+        # A working filter must exclude runs with the other statuses, not merely
+        # keep the selected run somewhere on the page.
+        for other_status, other_comment in demo_comments.items():
+            if other_status != status:
+                assert other_comment.encode("utf-8") not in response.data
     all_runs = client.get("/dashboard")
     assert all_runs.status_code == 200
     assert "Демонстрационный успешный прогон".encode("utf-8") in all_runs.data
