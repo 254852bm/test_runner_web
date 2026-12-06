@@ -155,6 +155,16 @@ def feature_info(feature):
     return render_template("demo_feature_info.html", feature=selected_feature)
 
 
+@demo_bp.route("/demo/enter", methods=["GET"])
+def enter():
+    """Open the demo directly while preserving the CSRF-protected POST start flow."""
+    if not current_app.config.get("DEMO_MODE", False):
+        abort(404)
+    if session.get("demo_token"):
+        return redirect(url_for("main.dashboard"))
+    return render_template("demo_enter.html")
+
+
 @demo_bp.route("/demo/start", methods=["POST"])
 def start():
     if not current_app.config.get("DEMO_MODE", False):
