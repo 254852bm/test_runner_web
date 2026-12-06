@@ -185,7 +185,7 @@ def test_active_demo_workspace_offers_real_account_registration(demo_app, monkey
 
     response = client.get("/dashboard")
     assert response.status_code == 200
-    assert b"Перейти к регистрации" in response.data
+    assert "Перейти к регистрации".encode("utf-8") in response.data
     assert b"https://testrun.pro/auth/register" in response.data
 
 
