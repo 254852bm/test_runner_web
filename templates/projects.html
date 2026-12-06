@@ -1,42 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-    <div>
-        <h2 class="mb-1">Мои проекты</h2>
-        <div class="text-muted small">Всего: {{ pagination.total }}</div>
-    </div>
+    <div><h2 class="mb-1">Мои проекты</h2><div class="text-muted small">Управляйте тестированием в одном месте</div></div>
     <div class="action-buttons">
         <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">← К панели</a>
-        <a href="{{ url_for('main.create_project') }}" class="btn btn-primary">+ Создать проект</a>
+        <a href="{{ url_for('main.create_project') }}" class="btn btn-primary">＋ Создать проект</a>
     </div>
 </div>
-
 {% if request.args.get('ai_action') == 'case' %}
-<div class="alert alert-info ai-selection-hint mb-3">Выберите проект, для которого нужно подготовить черновик тест-кейса с ИИ. После выбора откроется форма генерации.</div>
+<div class="alert alert-info ai-selection-hint mb-3">Выберите проект, для которого нужно подготовить черновик тест-кейса с ИИ.</div>
 {% elif request.args.get('ai_action') == 'automation' %}
 <div class="alert alert-info ai-selection-hint mb-3">Выберите проект, затем нужный тест-кейс — на его странице будет действие для подготовки черновика автотеста.</div>
 {% endif %}
-
-<form method="GET" action="{{ url_for('main.projects') }}" class="row g-2 align-items-end mb-3">
+<form method="GET" action="{{ url_for('main.projects') }}" class="projects-filter-panel mb-4">
     {% if request.args.get('ai_action') %}<input type="hidden" name="ai_action" value="{{ request.args.get('ai_action') }}">{% endif %}
-    <div class="col-12 col-md-7 col-lg-8">
-        <label for="projectSearch" class="form-label small mb-1">Поиск проекта</label>
-        <input id="projectSearch" type="search" name="q" value="{{ search }}"
-               class="form-control" placeholder="Введите название проекта">
+    <div class="projects-filter-search">
+        <label for="projectSearch" class="form-label">Поиск проекта</label>
+        <input id="projectSearch" type="search" name="q" value="{{ search }}" class="form-control" placeholder="Название проекта">
     </div>
-    <div class="col-8 col-md-3 col-lg-2">
-        <label for="projectSort" class="form-label small mb-1">Сортировка</label>
+    <div class="projects-filter-sort">
+        <label for="projectSort" class="form-label">Сортировка</label>
         <select id="projectSort" name="sort" class="form-select">
             <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Сначала новые</option>
             <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию А–Я</option>
             <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>По названию Я–А</option>
         </select>
     </div>
-    <div class="col-4 col-md-2">
-        <button type="submit" class="btn btn-outline-primary w-100">Найти</button>
-    </div>
+    <button type="submit" class="btn btn-outline-primary">Найти</button>
 </form>
-
 {% if pagination.items %}
 <div class="projects-toolbar">
     <div><strong>{{ pagination.total }}</strong> проектов <span>· Страница {{ pagination.page }} из {{ pagination.pages or 1 }}</span></div>
@@ -56,8 +47,7 @@
         <div class="project-work-card-actions">
             <a href="{{ url_for('main.project_detail', project_id=project.id, ai_action=request.args.get('ai_action')) if request.args.get('ai_action') else url_for('main.project_detail', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">Открыть проект</a>
             <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="btn btn-sm btn-success">▶ Запустить</a>
-            <form method="POST" action="{{ url_for('main.delete_project', project_id=project.id) }}"
-                  onsubmit="return confirm('Удалить проект «{{ project.name|e }}» и все его тест-кейсы и результаты?');">
+            <form method="POST" action="{{ url_for('main.delete_project', project_id=project.id) }}" onsubmit="return confirm('Удалить проект «{{ project.name|e }}» и все его тест-кейсы и результаты?');">
                 <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
             </form>
         </div>
@@ -67,38 +57,22 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
     <div class="text-muted small">Показано {{ (pagination.page - 1) * pagination.per_page + 1 }}–{{ (pagination.page - 1) * pagination.per_page + pagination.items|length }} из {{ pagination.total }}</div>
     {% if pagination.pages > 1 %}
-    <nav aria-label="Страницы проектов">
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-                <a class="page-link" href="{{ url_for('main.projects', page=pagination.prev_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) if pagination.has_prev else '#' }}" {% if not pagination.has_prev %}tabindex="-1" aria-disabled="true"{% endif %}>Назад</a>
-            </li>
-            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-                {% if page_num %}
-                <li class="page-item {% if page_num == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('main.projects', page=page_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) }}">{{ page_num }}</a></li>
-                {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
-            {% endfor %}
-            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-                <a class="page-link" href="{{ url_for('main.projects', page=pagination.next_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) if pagination.has_next else '#' }}" {% if not pagination.has_next %}tabindex="-1" aria-disabled="true"{% endif %}>Вперёд</a>
-            </li>
-        </ul>
-    </nav>
+    <nav aria-label="Страницы проектов"><ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('main.projects', page=pagination.prev_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) if pagination.has_prev else '#' }}" {% if not pagination.has_prev %}tabindex="-1" aria-disabled="true"{% endif %}>Назад</a></li>
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}<li class="page-item {% if page_num == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('main.projects', page=page_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) }}">{{ page_num }}</a></li>
+            {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('main.projects', page=pagination.next_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) if pagination.has_next else '#' }}" {% if not pagination.has_next %}tabindex="-1" aria-disabled="true"{% endif %}>Вперёд</a></li>
+    </ul></nav>
     {% endif %}
 </div>
 {% else %}
-                <li class="page-item disabled"><span class="page-link">…</span></li>
-                {% endif %}
-            {% endfor %}
-            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-                <a class="page-link" href="{{ url_for('main.projects', page=pagination.next_num, q=search, sort=sort, ai_action=request.args.get('ai_action')) if pagination.has_next else '#' }}" {% if not pagination.has_next %}tabindex="-1" aria-disabled="true"{% endif %}>Вперёд</a>
-            </li>
-        </ul>
-    </nav>
-    {% endif %}
-</div>
-{% else %}
-<div class="alert alert-info mb-0">
-    {% if search %}По запросу «{{ search }}» ничего не найдено. <a href="{{ url_for('main.projects') }}" class="alert-link">Сбросить поиск</a>.
-    {% else %}У вас пока нет проектов. Создайте первый!{% endif %}
+<div class="dashboard-empty-state">
+    <div class="empty-state-icon">▧</div>
+    <h3>{% if search %}Проекты не найдены{% else %}Пока нет проектов{% endif %}</h3>
+    <p>{% if search %}Попробуйте изменить поисковый запрос или сбросить фильтр.{% else %}Создайте первый проект, чтобы добавить тест-кейсы и запустить проверку.{% endif %}</p>
+    {% if search %}<a href="{{ url_for('main.projects') }}" class="btn btn-outline-primary">Сбросить поиск</a>{% else %}<a href="{{ url_for('main.create_project') }}" class="btn btn-primary">Создать проект</a>{% endif %}
 </div>
 {% endif %}
 {% endblock %}
