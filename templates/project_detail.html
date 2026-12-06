@@ -3,60 +3,69 @@
 {% if request.args.get('ai_action') == 'automation' %}
 <div class="alert alert-info ai-selection-hint mb-3">Выберите тест-кейс ниже и нажмите «Создать автотест с ИИ». Будет подготовлен только черновик Java/JUnit 5 для проверки — он не запускается автоматически.</div>
 {% endif %}
-<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-    <h2 class="project-name mb-0 flex-grow-1">{{ project.name }}</h2>
-    <div class="action-buttons justify-content-end">
-        <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="btn btn-success">▶ Запустить все</a>
-        <a href="{{ url_for('main.create_test', project_id=project.id) }}" class="btn btn-primary">+ Добавить тест</a>
-        <a href="{{ url_for('ai.test_case_draft', project_id=project.id) }}" class="btn btn-outline-primary">✨ Создать тест с ИИ</a>
-        <a href="{{ url_for('main.run_history', project_id=project.id) }}" class="btn btn-outline-dark">📜 История</a>
-        <a href="{{ url_for('main.projects') }}" class="btn btn-secondary">← Назад к проектам</a>
+<section class="project-detail-hero mb-4">
+    <div>
+        <div class="dashboard-eyebrow">PROJECT WORKSPACE</div>
+        <h1 class="mb-2">{{ project.name }}</h1>
+        <p class="mb-0">Тест-кейсы, ручные прогоны и история результатов проекта</p>
     </div>
-</div>
+    <div class="project-detail-actions">
+        <a href="{{ url_for('main.run_tests', project_id=project.id) }}" class="btn btn-success">▶ Запустить все</a>
+        <a href="{{ url_for('main.create_test', project_id=project.id) }}" class="btn btn-primary">＋ Добавить тест</a>
+        <a href="{{ url_for('ai.test_case_draft', project_id=project.id) }}" class="btn btn-outline-primary">✦ Создать тест с ИИ</a>
+        <a href="{{ url_for('main.run_history', project_id=project.id) }}" class="btn btn-outline-secondary">История</a>
+        <a href="{{ url_for('main.projects') }}" class="btn btn-outline-secondary">← Проекты</a>
+    </div>
+</section>
 
 {% if tests %}
 <form method="GET" action="{{ url_for('main.run_tests', project_id=project.id) }}" id="testSelectionForm">
-    <div class="card mb-3">
-        <div class="card-body d-flex justify-content-between align-items-center gap-3 flex-wrap">
-            <div>
-                <strong>Выберите тест-кейсы для прогона</strong>
-                <div class="text-muted small">Отметьте нужные тесты и запустите только их.</div>
-            </div>
-            <button type="submit" class="btn btn-success">▶ Запустить выбранные</button>
+    <div class="project-selection-bar">
+        <div>
+            <strong>Выберите тест-кейсы для прогона</strong>
+            <div class="text-muted small">Отметьте один или несколько тестов, чтобы запустить выбранные</div>
         </div>
+        <button type="submit" class="btn btn-success">▶ Запустить выбранные</button>
     </div>
 
-    <div class="list-group">
+    <div class="project-test-grid">
         {% for test in tests %}
-            <div class="list-group-item">
-                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                    <div class="form-check flex-grow-1 min-width-0">
-                        <input class="form-check-input test-select" type="checkbox" name="test_id" value="{{ test.id }}" id="test-{{ test.id }}">
-                        <label class="form-check-label w-100" for="test-{{ test.id }}">
-                            <h5 class="test-case-title mb-1">{{ test.title }}</h5>
-                            {% if test.precondition %}
-                                <p class="mb-1 text-muted test-case-text"><strong>Предусловие:</strong> {{ test.precondition }}</p>
-                            {% endif %}
-                            <div class="test-case-text"><strong>Шаги:</strong> {{ test.steps|truncate(150) }}</div>
-                        </label>
-                    </div>
-                    <span class="badge bg-info flex-shrink-0">ID: {{ test.id }}</span>
+        <article class="project-test-card">
+            <div class="project-test-card-top">
+                <div class="form-check">
+                    <input class="form-check-input test-select" type="checkbox" name="test_id" value="{{ test.id }}" id="test-{{ test.id }}">
+                    <label class="form-check-label" for="test-{{ test.id }}">Выбрать для прогона</label>
                 </div>
-                <div class="mt-3 action-buttons">
-                    <a href="{{ url_for('main.test_detail', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-secondary">Открыть</a>
-                    <a href="{{ url_for('main.run_tests', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-success">▶ Запустить один</a>
-                    <a href="{{ url_for('automation_ai.automation_test_draft', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-success">✦ Создать автотест с ИИ</a>
-                    <a href="{{ url_for('main.edit_test', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-primary">✏ Редактировать</a>
-                    <form method="POST" action="{{ url_for('main.delete_test', project_id=project.id, test_id=test.id) }}" onsubmit="return confirm('Удалить этот тест-кейс и всю его историю прогонов?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Удалить</button>
-                    </form>
-                </div>
+                <span class="project-test-id">#{{ test.id }}</span>
             </div>
+            <h2><a href="{{ url_for('main.test_detail', project_id=project.id, test_id=test.id) }}">{{ test.title }}</a></h2>
+            {% if test.precondition %}
+            <div class="project-test-precondition"><span>ПРЕДУСЛОВИЕ</span><p>{{ test.precondition|truncate(180) }}</p></div>
+            {% endif %}
+            <div class="project-test-steps"><strong>{{ test.steps.splitlines()|length if test.steps else 0 }} шага(ов)</strong><span>·</span>{{ test.steps|truncate(170) if test.steps else 'Шаги пока не добавлены' }}</div>
+            <div class="project-test-actions">
+                <a href="{{ url_for('main.test_detail', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                <a href="{{ url_for('main.run_tests', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-success">▶ Запустить</a>
+                <a href="{{ url_for('automation_ai.automation_test_draft', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-secondary">✦ Автотест с ИИ</a>
+                <a href="{{ url_for('main.edit_test', project_id=project.id, test_id=test.id) }}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                <form method="POST" action="{{ url_for('main.delete_test', project_id=project.id, test_id=test.id) }}" onsubmit="return confirm('Удалить этот тест-кейс и всю его историю прогонов?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                </form>
+            </div>
+        </article>
         {% endfor %}
     </div>
 </form>
 {% else %}
-    <div class="alert alert-warning">В этом проекте пока нет тестов. Создайте первый!</div>
+<div class="dashboard-empty-state">
+    <div class="empty-state-icon">▧</div>
+    <h3>В проекте пока нет тест-кейсов</h3>
+    <p>Добавьте первый тест-кейс или подготовьте его черновик с помощью ИИ.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{{ url_for('main.create_test', project_id=project.id) }}" class="btn btn-primary">＋ Добавить тест</a>
+        <a href="{{ url_for('ai.test_case_draft', project_id=project.id) }}" class="btn btn-outline-primary">✦ Создать тест с ИИ</a>
+    </div>
+</div>
 {% endif %}
 
 {% if tests %}
