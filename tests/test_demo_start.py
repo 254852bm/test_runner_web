@@ -172,10 +172,21 @@ def test_demo_feature_pages_are_available_but_sensitive_settings_stay_blocked(de
     assert client.post("/settings/api/create").status_code == 404
 
 
-def test_demo_landing_links_to_real_account_login(demo_app):
+def test_demo_landing_links_to_real_account_registration_and_login(demo_app):
     response = demo_app.test_client().get("/")
     assert response.status_code == 200
+    assert b"https://testrun.pro/auth/register" in response.data
     assert b"https://testrun.pro/auth/login" in response.data
+
+
+def test_active_demo_workspace_offers_real_account_registration(demo_app, monkeypatch):
+    client = demo_app.test_client()
+    assert _start_demo(client, monkeypatch).status_code == 302
+
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "Перейти к регистрации".encode("utf-8") in response.data
+    assert b"https://testrun.pro/auth/register" in response.data
 
 
 def test_demo_start_requires_csrf(demo_app):
@@ -215,3 +226,22 @@ def test_expired_demo_session_is_logged_out(demo_app, monkeypatch):
     response = client.get("/dashboard", follow_redirects=False)
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
+
+
+def test_demo_entry_page_auto_submits_the_csrf_protected_start_form(demo_app):
+    client = demo_app.test_client()
+    response = client.get("/demo/enter")
+    assert response.status_code == 200
+    assert b'action="/demo/start"' in response.data
+    assert b'name="csrf_token"' in response.data
+    assert b'requestSubmit()' in response.data
+    assert "Открываем демо TestRun".encode("utf-8") in response.data
+
+
+def test_active_demo_can_return_to_demo_landing(demo_app, monkeypatch):
+    client = demo_app.test_client()
+    assert _start_demo(client, monkeypatch).status_code == 302
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert "Вернуться на главную демо".encode("utf-8") in response.data
+    assert b'href="/"' in response.data

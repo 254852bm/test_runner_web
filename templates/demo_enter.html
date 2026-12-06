@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 620px;">
+  <h1 class="h3 mb-3">Открываем демо TestRun</h1>
+  <p class="text-muted mb-4">Подготавливаем отдельное демонстрационное рабочее пространство.</p>
+  <form id="demo-entry-form" action="{{ url_for('demo.start') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-success btn-lg">Открыть демо</button>
+  </form>
+</div>
+<script>
+  document.getElementById("demo-entry-form").requestSubmit();
+</script>
+{% endblock %}

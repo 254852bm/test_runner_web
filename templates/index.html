@@ -74,9 +74,9 @@ html[data-theme="dark"] .pl-step{background:#202f25}
           {% endif %}
           <a class="btn btn-outline-secondary btn-lg" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">Войти в TestRun</a>
         {% else %}
-          {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Посмотреть демо <span aria-hidden="true">→</span></a>{% endif %}
-          <a class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Создать аккаунт</a>
-          <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">Войти</a>
+          {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL').rstrip('/') }}/demo/enter">Попробовать демо <span aria-hidden="true">→</span></a>{% endif %}
+          <a class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Начать работать</a>
+          <a class="btn btn-link" href="{{ url_for('auth.login') }}">Уже есть аккаунт? Войти</a>
         {% endif %}
       </div>
       <div class="pl-proof"><span><b>✓</b> Без сложного внедрения</span><span><b>✓</b> История каждого прогона</span><span><b>✓</b> AI — по желанию</span></div>
@@ -117,12 +117,12 @@ html[data-theme="dark"] .pl-step{background:#202f25}
     </div>
   </section>
   <section class="pl-section">
-    <div class="pl-bottom"><div><div class="pl-kicker">Начните знакомство</div><h2>Посмотрите, как устроено тестирование в TestRun</h2><p>Откройте демо и попробуйте рабочий процесс на подготовленных примерах.</p></div>
+    <div class="pl-bottom"><div><div class="pl-kicker">Начните знакомство</div><h2>Посмотрите, как устроено тестирование в TestRun</h2><p>Попробуйте TestRun без регистрации, а когда будете готовы — создайте рабочий аккаунт.</p></div>
       {% if config.get('DEMO_MODE') %}
         {% if current_user.is_authenticated %}<a class="btn btn-success btn-lg" href="{{ url_for('main.dashboard') }}">Открыть демо <span aria-hidden="true">→</span></a>
         {% else %}<form action="{{ url_for('demo.start') }}" method="post" class="m-0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-success btn-lg">Начать демо <span aria-hidden="true">→</span></button></form>{% endif %}
       {% else %}
-        {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Открыть демо <span aria-hidden="true">→</span></a>{% endif %}
+        {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL').rstrip('/') }}/demo/enter">Попробовать демо <span aria-hidden="true">→</span></a>{% endif %}
       {% endif %}
     </div>
   </section>

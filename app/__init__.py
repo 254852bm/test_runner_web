@@ -133,6 +133,7 @@ def create_app(test_config=None):
     app.config.setdefault('AI_CREDENTIAL_ENCRYPTION_KEY', os.getenv('AI_CREDENTIAL_ENCRYPTION_KEY', ''))
     app.config.setdefault('PUBLIC_DEMO_URL', os.getenv('PUBLIC_DEMO_URL', ''))
     app.config.setdefault('PUBLIC_APP_LOGIN_URL', os.getenv('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login'))
+    app.config.setdefault('PUBLIC_APP_REGISTER_URL', os.getenv('PUBLIC_APP_REGISTER_URL', 'https://testrun.pro/auth/register'))
 
     if app.config.get('DEMO_MODE', False):
         from .demo_routes import demo_bp
@@ -172,7 +173,7 @@ def create_app(test_config=None):
                 if not active or str(active.user_id) != str(session.get('_user_id', '')):
                     logout_user()
                     session.clear()
-                    if endpoint not in {'main.index', 'demo.start'}:
+                    if endpoint not in {'main.index', 'demo.start', 'demo.enter'}:
                         flash('Демо-сессия завершилась. Запустите демо ещё раз.', 'info')
                         return redirect(url_for('main.index'))
             elif session.get('demo_token'):
