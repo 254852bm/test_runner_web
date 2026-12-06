@@ -134,9 +134,9 @@ def test_demo_seed_provides_dashboard_status_filters(demo_app, monkeypatch):
         assert expected_comment.encode("utf-8") in response.data
     all_runs = client.get("/dashboard")
     assert all_runs.status_code == 200
-    assert b"Демонстрационный успешный прогон" in all_runs.data
-    assert b"Демонстрационный прогон с ошибкой" in all_runs.data
-    assert b"Демонстрационный частично пропущенный прогон" in all_runs.data
+    assert "Демонстрационный успешный прогон".encode("utf-8") in all_runs.data
+    assert "Демонстрационный прогон с ошибкой".encode("utf-8") in all_runs.data
+    assert "Демонстрационный частично пропущенный прогон".encode("utf-8") in all_runs.data
 
 
 def test_demo_feature_pages_are_available_but_sensitive_settings_stay_blocked(demo_app, monkeypatch):
