@@ -212,7 +212,7 @@ def create_test_version(test):
 
 @main_bp.route('/')
 def index():
-    if current_user.is_authenticated:
+    if current_user.is_authenticated and not current_app.config.get('DEMO_MODE'):
         return redirect(url_for('main.dashboard'))
     return render_template('index.html')
 

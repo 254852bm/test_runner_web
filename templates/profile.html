@@ -30,7 +30,7 @@
                 <h5 class="card-title mb-1">AI-помощник</h5>
                 <p class="text-muted mb-0">Подключение собственного API-ключа и управление доступом к нему.</p>
             </div>
-            <a class="btn btn-outline-primary" href="{{ url_for('ai_credentials.settings') }}">Настроить AI-ключ</a>
+            <a class="btn btn-outline-primary" href="{{ url_for('demo.feature_info', feature='ai-credentials') if config.get('DEMO_MODE') else url_for('ai_credentials.settings') }}">Настроить AI-ключ</a>
         </div>
     </section>
 

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-8">
+        <section class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="mb-3" aria-hidden="true" style="font-size: 2rem;">{{ feature.icon }}</div>
+                <div class="small text-uppercase text-success fw-semibold mb-2">Возможности полной версии TestRun</div>
+                <h1 class="h3 mb-3">{{ feature.title }}</h1>
+                <p class="lead">{{ feature.description }}</p>
+                <ul class="mt-4 mb-4">
+                    {% for point in feature.points %}
+                    <li class="mb-2">{{ point }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="alert alert-info mb-4">{{ feature.notice }}</div>
+                <a class="btn btn-success" href="{{ url_for('main.dashboard') }}">← Вернуться в демо</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

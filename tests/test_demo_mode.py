@@ -22,6 +22,7 @@ class DemoModeRouteGuardTests(unittest.TestCase):
             ("auth.register", "/auth/register"),
             ("auth.change_password", "/auth/change-password"),
             ("main.api_tokens", "/settings/api"),
+            ("ai_credentials.settings", "/settings/ai-credentials"),
         ]
         for endpoint, path in blocked:
             with self.subTest(endpoint=endpoint, path=path):
@@ -36,6 +37,7 @@ class DemoModeRouteGuardTests(unittest.TestCase):
             ("main.run_tests", "/project/12/run"),
             ("auth.login", "/auth/login"),
             ("auth.logout", "/auth/logout"),
+            ("demo.feature_info", "/demo/feature-info/api-tokens"),
             ("ai.test_case_draft", "/project/12/ai-draft"),
             ("automation_ai.automation_test_draft", "/project/12/test/34/automation-draft"),
         ]
@@ -45,6 +47,8 @@ class DemoModeRouteGuardTests(unittest.TestCase):
 
     def test_blocks_ai_generation_and_saving_posts(self):
         blocked_posts = [
+            ("main.api_token_create", "/settings/api/create"),
+            ("ai_credentials.settings", "/settings/ai-credentials"),
             ("ai.test_case_draft", "/project/12/ai-draft"),
             ("ai.save_ai_test_case_draft", "/project/12/ai-draft/save"),
             ("automation_ai.automation_test_draft", "/project/12/test/34/automation-draft"),

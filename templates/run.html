@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center run-workspace">
     <div class="col-md-10">
-        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-            <h3 class="mb-0">Прогон тестов</h3>
+        <div class="run-workspace-header mb-4">
+            <div>
+                <div class="dashboard-eyebrow">TEST EXECUTION</div>
+                <h2 class="mb-1">Выполнение теста</h2>
+                <div class="text-muted small">Отметьте результат каждого шага и сохраните прогон</div>
+            </div>
             <div class="action-buttons">
                 <a href="{{ url_for('main.test_detail', project_id=project.id, test_id=test.id) }}" class="btn btn-outline-primary">← К тест-кейсу</a>
                 <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="btn btn-outline-secondary">К проекту</a>
             </div>
         </div>
-        <p>Проект: <strong class="project-name">{{ project.name }}</strong></p>
-        <p>{% if single_test %}Выбран тест-кейс{% else %}Тест {{ current_index + 1 }} из {{ total }}{% endif %}</p>
-        {% if data_batch %}<p class="text-muted">Итерация {{ data_index + 1 }} из {{ data_batch.row_ids_json|length }} активных строк</p>{% endif %}
+        <div class="run-context-strip">
+            <span>Проект <strong>{{ project.name }}</strong></span>
+            <span class="run-context-separator">·</span>
+            <span>{% if single_test %}Один тест-кейс{% else %}Тест <strong>{{ current_index + 1 }} из {{ total }}</strong>{% endif %}</span>
+            {% if data_batch %}<span class="run-context-separator">·</span><span>Итерация {{ data_index + 1 }} из {{ data_batch.row_ids_json|length }}</span>{% endif %}
+        </div>
 
         {% if not single_test %}
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -29,9 +36,10 @@
         </div>
         {% endif %}
 
-        <div class="card">
+        <div class="card run-test-summary">
             <div class="card-body">
-                <h5 class="card-title test-case-title">{{ test.title }}</h5>
+                <div class="run-summary-label">ТЕКУЩИЙ ТЕСТ-КЕЙС</div>
+                <h3 class="card-title test-case-title">{{ test.title }}</h3>
                 {% if display_precondition %}
                     <p class="test-case-text"><strong>Предусловие:</strong> {{ display_precondition }}</p>
                 {% endif %}
@@ -64,9 +72,9 @@
 
         <form method="POST" enctype="multipart/form-data" class="mt-4" action="{{ url_for('main.run_tests', project_id=project.id, index=current_index, test_id=(test.id if single_test else None), data_set_id=(dataset.id if dataset else None), data_row_id=(data_row.id if data_row else None), run_all=(1 if data_batch else None), batch_id=(data_batch.token if data_batch else None), data_index=(data_index if data_batch else None)) }}">
             {% for step in display_steps %}
-            <div class="card mb-3">
+            <div class="card mb-3 run-step-card">
                 <div class="card-body">
-                    <h5 class="card-title mb-3">Шаг {{ loop.index }}</h5>
+                    <div class="run-step-heading"><span class="run-step-number">{{ "%02d"|format(loop.index) }}</span><div><div class="run-summary-label">ШАГ {{ loop.index }} ИЗ {{ display_steps|length }}</div><h5 class="card-title mb-0">Выполнение действия</h5></div></div>
                     <div class="mb-3">
                         <div class="fw-semibold">Действие</div>
                         <div class="test-case-text">{{ step.action }}</div>
@@ -105,7 +113,8 @@
                 <span class="small">Статус и комментарий сохраняются отдельно для каждого шага.</span>
             </div>
 
-            <div class="action-buttons justify-content-center">
+            <div class="run-submit-panel">
+                <div><strong>Готово к сохранению?</strong><div class="small text-muted">Проверьте статусы и комментарии всех шагов</div></div>
                 <button type="submit" class="btn btn-primary btn-lg">Сохранить результат теста</button>
             </div>
         </form>

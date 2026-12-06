@@ -1,111 +1,131 @@
 {% extends "base.html" %}
 {% block content %}
 <style>
-    .landing-page { max-width: 1120px; margin: 0 auto 4rem; }
-    .landing-hero { padding: clamp(2rem, 6vw, 4.5rem) 0 3rem; }
-    .landing-eyebrow { color: #287653; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: .82rem; }
-    .landing-title { max-width: 760px; font-size: clamp(2.2rem, 5vw, 3.65rem); line-height: 1.08; font-weight: 750; letter-spacing: -.035em; }
-    .landing-lead { max-width: 720px; font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--bs-secondary-color); line-height: 1.65; }
-    .landing-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-    .landing-section { padding: 2.8rem 0; border-top: 1px solid var(--bs-border-color); }
-    .landing-section h2 { font-weight: 700; letter-spacing: -.02em; margin-bottom: .65rem; }
-    .landing-card { height: 100%; border: 1px solid var(--bs-border-color); border-radius: 1rem; padding: 1.25rem; background: var(--bs-body-bg); }
-    .landing-card h3 { font-size: 1.08rem; font-weight: 700; }
-    .landing-number { color: #287653; font-weight: 800; font-size: .9rem; }
-    .landing-quiet { color: var(--bs-secondary-color); }
-    .landing-final { border-radius: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: rgba(40, 118, 83, .08); }
+.public-landing{--pl-ink:#17251d;--pl-muted:#65746b;--pl-green:#236b4b;--pl-line:#e2eae4;max-width:1180px;margin:0 auto 4rem;color:var(--pl-ink)}
+.public-landing *{box-sizing:border-box}
+.pl-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(420px,.98fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding:clamp(2.4rem,6vw,5.3rem) 0 4rem}
+.pl-eyebrow{display:inline-flex;align-items:center;gap:.55rem;padding:.42rem .72rem;border:1px solid #dce9df;border-radius:999px;background:#f2f7f3;color:#286344;font-size:.76rem;font-weight:750;letter-spacing:.045em}
+.pl-eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#3a9465;box-shadow:0 0 0 4px #dcefe2}
+.pl-hero h1{max-width:650px;margin:1.35rem 0 1.1rem;font-size:clamp(2.55rem,5vw,4.55rem);line-height:1.015;letter-spacing:-.067em;font-weight:790;color:#17251d}
+.pl-hero h1 em{font-style:normal;color:#287653}
+.pl-lead{max-width:570px;color:#66766c;font-size:clamp(1.05rem,1.6vw,1.2rem);line-height:1.72}
+.pl-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.7rem}
+.pl-actions .btn{padding:.82rem 1.2rem;font-size:.94rem}
+.pl-proof{display:flex;flex-wrap:wrap;gap:1.15rem;margin-top:1.35rem;color:#718077;font-size:.79rem}
+.pl-proof span{display:inline-flex;align-items:center;gap:.4rem}.pl-proof b{color:#2e7951;font-size:.95rem}
+.pl-product{position:relative;padding:1rem;border:1px solid #dfe8e1;border-radius:22px;background:linear-gradient(145deg,#f1f6f2,#e8f0ea);box-shadow:0 28px 70px rgba(27,65,41,.12)}
+.pl-product:before{content:"";position:absolute;inset:-18px 22px 22px -18px;border:1px solid #e3ebe5;border-radius:25px;z-index:-1}
+.pl-window{overflow:hidden;border:1px solid #dfe7df;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(29,52,36,.09)}
+.pl-window-top{height:39px;display:flex;align-items:center;gap:6px;padding:0 13px;border-bottom:1px solid #edf1ed;background:#fbfcfb}
+.pl-window-top i{width:7px;height:7px;border-radius:50%;background:#d6dfd8}.pl-window-top span{margin-left:8px;color:#87938b;font-size:10px}
+.pl-app{display:grid;grid-template-columns:112px 1fr;min-height:320px}
+.pl-side{padding:15px 9px;background:#f8faf8;border-right:1px solid #edf1ed}
+.pl-brand{display:flex;align-items:center;gap:6px;margin:0 0 22px 4px;color:#245b3d;font-size:10px;font-weight:800}
+.pl-brand-mark{display:grid;place-items:center;width:17px;height:17px;border-radius:5px;background:#246b49;color:white;font-size:10px}
+.pl-nav{display:grid;gap:5px}.pl-nav span{padding:7px 8px;border-radius:6px;color:#849087;font-size:9px}.pl-nav span.active{background:#e8f2eb;color:#286344;font-weight:750}
+.pl-main{padding:17px 17px 14px;min-width:0}
+.pl-main-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.pl-main-head strong{font-size:13px;letter-spacing:-.03em}.pl-main-head small{color:#89958d;font-size:8px}
+.pl-mini-btn{padding:6px 9px;border-radius:6px;background:#236b4b;color:#fff;font-size:8px;font-weight:700}
+.pl-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pl-metric{padding:9px;border:1px solid #edf1ed;border-radius:8px;background:#fff}
+.pl-metric small{display:block;color:#87938b;font-size:8px}.pl-metric strong{display:block;margin-top:4px;color:#22372a;font-size:18px;letter-spacing:-.05em}.pl-metric em{font-style:normal;color:#39845a;font-size:7px}
+.pl-panel{margin-top:10px;padding:11px;border:1px solid #edf1ed;border-radius:8px}
+.pl-panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pl-panel-title strong{font-size:9px}.pl-panel-title small{color:#929d95;font-size:7px}
+.pl-bars{height:76px;display:flex;align-items:end;gap:8px;padding:0 7px;border-bottom:1px solid #edf1ed;background:repeating-linear-gradient(to bottom,transparent 0,transparent 24px,#f1f4f1 25px)}
+.pl-bars i{flex:1;max-width:24px;border-radius:4px 4px 0 0;background:#b9d8c2}.pl-bars i:nth-child(2n){background:#4f9a6b}.pl-bars i:nth-child(3n){background:#d7e8dc}
+.pl-recent{display:grid;gap:7px;margin-top:10px}.pl-recent-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:8px;color:#68776d}.pl-status{padding:3px 6px;border-radius:20px;font-size:7px;font-weight:800}.pl-status.pass{background:#e7f4ea;color:#2d7849}.pl-status.fail{background:#faecea;color:#a34d48}.pl-status.skip{background:#f0f2f0;color:#6c786f}
+.pl-float{position:absolute;right:-20px;bottom:25px;padding:11px 14px;border:1px solid #e0e9e2;border-radius:12px;background:white;box-shadow:0 12px 30px rgba(28,55,36,.13);font-size:10px;color:#65746b}.pl-float strong{display:block;margin-top:3px;color:#246b49;font-size:15px}
+.pl-section{padding:3.5rem 0;border-top:1px solid var(--pl-line)}
+.pl-section-head{max-width:670px;margin-bottom:1.7rem}.pl-kicker{color:#2d7951;font-size:.72rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.pl-section h2{margin:.55rem 0 .65rem;font-size:clamp(1.8rem,3.3vw,2.7rem);line-height:1.1;letter-spacing:-.055em;font-weight:760}
+.pl-section-head p,.pl-feature p,.pl-step p{color:#718077;line-height:1.65}
+.pl-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pl-feature{padding:1.25rem;border:1px solid var(--pl-line);border-radius:14px;background:#fff}
+.pl-feature-icon{display:grid;place-items:center;width:35px;height:35px;margin-bottom:1rem;border-radius:10px;background:#edf5ef;color:#286344;font-size:16px;font-weight:800}
+.pl-feature h3{margin:0 0 .45rem;font-size:1rem;font-weight:740;letter-spacing:-.025em}.pl-feature p{margin:0;font-size:.88rem}
+.pl-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pl-step{padding:1.2rem 1.25rem;border-top:2px solid #a9cbb3;background:#f7faf7;border-radius:0 0 12px 12px}
+.pl-step b{color:#2e7951;font-size:.75rem;letter-spacing:.08em}.pl-step h3{margin:.65rem 0 .35rem;font-size:1rem;font-weight:740}.pl-step p{margin:0;font-size:.86rem}
+.pl-bottom{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 2.2rem;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(110deg,#edf5ef,#f8fbf8)}
+.pl-bottom h2{max-width:560px;margin:0;font-size:clamp(1.5rem,3vw,2.2rem);letter-spacing:-.05em;font-weight:760}.pl-bottom p{margin:.55rem 0 0;color:#6b7b70;font-size:.9rem}
+.pl-footer{padding:1.5rem 0;color:#849087;font-size:.78rem}
+html[data-theme="dark"] .public-landing{--pl-ink:#e7eee8;--pl-muted:#aab8ae;--pl-line:#35483b;color:#e7eee8}
+html[data-theme="dark"] .pl-hero h1,html[data-theme="dark"] .pl-section h2,html[data-theme="dark"] .pl-feature h3,html[data-theme="dark"] .pl-step h3{color:#e7eee8}
+html[data-theme="dark"] .pl-lead,html[data-theme="dark"] .pl-section-head p,html[data-theme="dark"] .pl-feature p,html[data-theme="dark"] .pl-step p{color:#aab8ae}
+html[data-theme="dark"] .pl-feature,html[data-theme="dark"] .pl-bottom{background:#1d2b22;border-color:#35483b}
+html[data-theme="dark"] .pl-step{background:#202f25}
+@media(max-width:900px){.pl-hero{grid-template-columns:1fr;gap:2.5rem}.pl-product{max-width:650px;width:100%;margin:0 auto}.pl-float{right:-8px}.pl-hero h1{max-width:760px}}
+@media(max-width:650px){.pl-app{grid-template-columns:83px 1fr;min-height:280px}.pl-side{padding:12px 6px}.pl-main{padding:12px 10px}.pl-metric{padding:7px}.pl-metric strong{font-size:15px}.pl-bars{height:60px}.pl-feature-grid,.pl-steps{grid-template-columns:1fr}.pl-bottom{align-items:flex-start;flex-direction:column;padding:1.4rem}.pl-hero{padding-top:2rem}.pl-product{padding:.55rem;border-radius:15px}.pl-window{border-radius:10px}.pl-float{right:-4px;bottom:12px}}
+@media(prefers-reduced-motion:no-preference){.pl-feature{transition:transform .18s ease,box-shadow .18s ease}.pl-feature:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(27,65,41,.07)}}
 </style>
-<div class="landing-page">
-    <section class="landing-hero">
-        <div class="landing-eyebrow mb-3">TestRun · управление тестированием</div>
-        <h1 class="landing-title mb-3">Тестирование — под контролем. От тест-кейса до отчёта.</h1>
-        <p class="landing-lead">Создавайте и храните тест-кейсы, проводите ручные прогоны, фиксируйте результаты и возвращайтесь к истории проверок — в одном рабочем пространстве.</p>
+<div class="public-landing">
+  <section class="pl-hero">
+    <div>
+      <div class="pl-eyebrow"><span class="pl-eyebrow-dot"></span> TESTRUN · QA WORKSPACE</div>
+      <h1>Проверяйте продукт.<br><em>Контролируйте качество.</em></h1>
+      <p class="pl-lead">TestRun объединяет тест-кейсы, ручные прогоны и историю результатов в одном понятном рабочем пространстве. От первого сценария до прозрачного отчёта.</p>
+      <div class="pl-actions">
         {% if config.get('DEMO_MODE') %}
-        <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-success btn-lg">Попробовать демо</button>
-        </form>
-        <p class="small landing-quiet mt-3 mb-0">Без регистрации · 30 минут · отдельное временное пространство.</p>
+          {% if current_user.is_authenticated %}
+          <a class="btn btn-success btn-lg" href="{{ url_for('main.dashboard') }}">Перейти в рабочую область <span aria-hidden="true">→</span></a>
+          {% else %}
+          <form action="{{ url_for('demo.start') }}" method="post" class="m-0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-success btn-lg">Попробовать демо <span aria-hidden="true">→</span></button></form>
+          {% endif %}
+          <a class="btn btn-outline-secondary btn-lg" href="{{ config.get('PUBLIC_APP_LOGIN_URL', 'https://testrun.pro/auth/login') }}">Войти в TestRun</a>
         {% else %}
-        <div class="landing-cta">
-            {% if config.get('PUBLIC_DEMO_URL') %}
-            <a href="{{ config.get('PUBLIC_DEMO_URL') }}" class="btn btn-success btn-lg">Попробовать демо</a>
-            {% endif %}
-            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-success btn-lg">Попробовать бесплатно</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">Войти</a>
-        </div>
-        <p class="small landing-quiet mt-3 mb-0">Начните с собственного проекта. Никаких обязательных AI-подключений.</p>
+          {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Посмотреть демо <span aria-hidden="true">→</span></a>{% endif %}
+          <a class="btn btn-outline-success btn-lg" href="{{ url_for('auth.register') }}">Создать аккаунт</a>
+          <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">Войти</a>
         {% endif %}
-    </section>
-
-    <section class="landing-section">
-        <div class="row g-4 align-items-start">
-            <div class="col-lg-4"><h2>Когда тестирование разбросано по разным местам</h2><p class="landing-quiet">Трудно быстро понять, что проверяли, что не прошло и чем закончился предыдущий запуск.</p></div>
-            <div class="col-lg-8">
-                <div class="row g-3">
-                    <div class="col-md-6"><div class="landing-card"><h3>Тесты теряются</h3><p class="landing-quiet mb-0">Сценарии хранятся в документах, таблицах и переписках, а актуальную версию непросто найти.</p></div></div>
-                    <div class="col-md-6"><div class="landing-card"><h3>Результаты сложно сравнить</h3><p class="landing-quiet mb-0">После очередной проверки приходится восстанавливать, что запускали и какие шаги завершились ошибкой.</p></div></div>
-                    <div class="col-md-6"><div class="landing-card"><h3>Отчёт собирается вручную</h3><p class="landing-quiet mb-0">Итоги прогона приходится отдельно переносить в документ или отправлять сообщением.</p></div></div>
-                    <div class="col-md-6"><div class="landing-card"><h3>Данные для проверок повторяются</h3><p class="landing-quiet mb-0">Одни и те же сценарии приходится дублировать для разных входных значений.</p></div></div>
-                </div>
-            </div>
+      </div>
+      <div class="pl-proof"><span><b>✓</b> Без сложного внедрения</span><span><b>✓</b> История каждого прогона</span><span><b>✓</b> AI — по желанию</span></div>
+    </div>
+    <div class="pl-product" aria-label="Пример интерфейса TestRun">
+      <div class="pl-window">
+        <div class="pl-window-top"><i></i><i></i><i></i><span>testrun.pro / dashboard</span></div>
+        <div class="pl-app">
+          <aside class="pl-side"><div class="pl-brand"><span class="pl-brand-mark">✓</span> TestRun</div><div class="pl-nav"><span class="active">▦ Обзор</span><span>▣ Проекты</span><span>☷ Тест-кейсы</span><span>◷ История</span><span>⚙ Настройки</span></div></aside>
+          <div class="pl-main">
+            <div class="pl-main-head"><strong>Панель управления</strong><span class="pl-mini-btn">＋ Новый прогон</span></div>
+            <div class="pl-metrics"><div class="pl-metric"><small>Всего прогонов</small><strong>128</strong><em>↑ 12 за неделю</em></div><div class="pl-metric"><small>Пройдено</small><strong>104</strong><em>81% успешно</em></div><div class="pl-metric"><small>Ошибки</small><strong>16</strong><em style="color:#a65a53">Требуют внимания</em></div></div>
+            <div class="pl-panel"><div class="pl-panel-title"><strong>Результаты проверок</strong><small>ПОСЛЕДНИЕ 7 ДНЕЙ</small></div><div class="pl-bars"><i style="height:38%"></i><i style="height:58%"></i><i style="height:48%"></i><i style="height:82%"></i><i style="height:68%"></i><i style="height:92%"></i><i style="height:76%"></i><i style="height:100%"></i></div></div>
+            <div class="pl-recent"><div class="pl-recent-row"><span>Авторизация · Проверка входа</span><b class="pl-status pass">PASS</b></div><div class="pl-recent-row"><span>Корзина · Расчёт суммы</span><b class="pl-status fail">FAIL</b></div><div class="pl-recent-row"><span>Профиль · Смена данных</span><b class="pl-status skip">SKIP</b></div></div>
+          </div>
         </div>
-    </section>
-
-    <section class="landing-section">
-        <div class="row g-4">
-            <div class="col-lg-4"><h2>TestRun собирает процесс в одном месте</h2><p class="landing-quiet">От подготовки сценария до сохранённого результата — без лишней сложности.</p></div>
-            <div class="col-lg-8"><div class="row g-3">
-                <div class="col-md-6"><div class="landing-card"><h3>Тест-кейсы и шаги</h3><p class="landing-quiet mb-0">Описывайте предусловия, действия и ожидаемые результаты, храните сценарии в проектах.</p></div></div>
-                <div class="col-md-6"><div class="landing-card"><h3>Ручные прогоны</h3><p class="landing-quiet mb-0">Отмечайте PASS, FAIL или SKIP, фиксируйте комментарии и результаты отдельных шагов.</p></div></div>
-                <div class="col-md-6"><div class="landing-card"><h3>История и версии</h3><p class="landing-quiet mb-0">Возвращайтесь к предыдущим запускам и сохраняйте контекст изменений тест-кейсов.</p></div></div>
-                <div class="col-md-6"><div class="landing-card"><h3>Отчёты и обзор</h3><p class="landing-quiet mb-0">Смотрите сводку результатов на панели и формируйте PDF-отчёты с комментариями.</p></div></div>
-                <div class="col-md-6"><div class="landing-card"><h3>Тестовые данные</h3><p class="landing-quiet mb-0">Используйте параметры и наборы значений для повторного запуска сценариев с разными данными.</p></div></div>
-                <div class="col-md-6"><div class="landing-card"><h3>Поддержка автотестов</h3><p class="landing-quiet mb-0">Используйте API для передачи результатов автоматизированных проверок.</p></div></div>
-            </div></div>
-        </div>
-    </section>
-
-    <section class="landing-section">
-        <h2>Как это работает</h2><p class="landing-quiet mb-4">Три понятных шага — и результат проверки сохранён.</p>
-        <div class="row g-3">
-            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">01 · Подготовьте</div><h3>Создайте проект и тест-кейсы</h3><p class="landing-quiet mb-0">Добавьте предусловия, шаги и ожидаемые результаты.</p></div></div>
-            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">02 · Проверьте</div><h3>Запустите прогон</h3><p class="landing-quiet mb-0">Выполните шаги и отметьте фактический результат.</p></div></div>
-            <div class="col-md-4"><div class="landing-card"><div class="landing-number mb-2">03 · Подведите итог</div><h3>Откройте историю и отчёт</h3><p class="landing-quiet mb-0">Посмотрите статусы, комментарии и сохранённый PDF.</p></div></div>
-        </div>
-    </section>
-
-    <section class="landing-section">
-        <div class="row g-4">
-            <div class="col-lg-6"><h2>Для кого TestRun</h2><p class="landing-quiet">Для QA-инженеров, ручных тестировщиков, разработчиков и небольших продуктовых команд, которым нужен понятный порядок в проверках без тяжёлого внедрения.</p></div>
-            <div class="col-lg-6"><h2>Без лишних обязательств</h2><p class="landing-quiet">Основные сценарии тестирования не требуют подключения AI. Настройка внешнего AI-провайдера — отдельная необязательная возможность; платные запросы не выполняются автоматически.</p></div>
-        </div>
-    </section>
-
-    <section class="landing-section">
-        <div class="landing-final">
-            <h2>Попробуйте организовать тестирование в TestRun</h2>
-            {% if config.get('DEMO_MODE') %}
-            <p class="landing-quiet mb-3">Откройте готовое демонстрационное пространство и попробуйте основные сценарии TestRun.</p>
-            {% else %}
-            <p class="landing-quiet mb-3">Создайте аккаунт, добавьте первый проект и проведите свой первый тестовый прогон.</p>
-            {% endif %}
-            <div class="landing-cta mt-0">
-                {% if config.get('DEMO_MODE') %}
-                <form action="{{ url_for('demo.start') }}" method="post" class="landing-cta mt-0">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-success btn-lg">Начать демо</button>
-                </form>
-                {% else %}
-                {% if config.get('PUBLIC_DEMO_URL') %}
-                <a href="{{ config.get('PUBLIC_DEMO_URL') }}" class="btn btn-success btn-lg">Начать демо</a>
-                {% endif %}
-                <a href="{{ url_for('auth.register') }}" class="btn btn-outline-success btn-lg">Попробовать бесплатно</a>
-                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">У меня уже есть аккаунт</a>
-                {% endif %}
-            </div>
-        </div>
-    </section>
-    <footer class="pt-4 small landing-quiet">TestRun — рабочее пространство для управления тестированием.</footer>
+      </div>
+      <div class="pl-float">Результаты сохраняются<strong>Каждый шаг · Каждый запуск</strong></div>
+    </div>
+  </section>
+  <section class="pl-section">
+    <div class="pl-section-head"><div class="pl-kicker">Всё в одном процессе</div><h2>Порядок в тестировании — без лишней сложности</h2><p>Не нужно собирать картину из таблиц, переписок и разрозненных документов. Рабочий процесс остаётся в одном месте.</p></div>
+    <div class="pl-feature-grid">
+      <article class="pl-feature"><div class="pl-feature-icon">☷</div><h3>Тест-кейсы и проекты</h3><p>Храните сценарии по проектам, описывайте предусловия, шаги и ожидаемые результаты.</p></article>
+      <article class="pl-feature"><div class="pl-feature-icon">▶</div><h3>Управляемые прогоны</h3><p>Отмечайте PASS, FAIL и SKIP, фиксируйте комментарии и результаты каждого шага.</p></article>
+      <article class="pl-feature"><div class="pl-feature-icon">◷</div><h3>История и версии</h3><p>Возвращайтесь к предыдущим проверкам и отслеживайте изменения тест-кейсов.</p></article>
+      <article class="pl-feature"><div class="pl-feature-icon">▥</div><h3>Дашборд и аналитика</h3><p>Видите общую картину качества, статусы прогонов и динамику результатов.</p></article>
+      <article class="pl-feature"><div class="pl-feature-icon">▤</div><h3>Отчёты и вложения</h3><p>Сохраняйте контекст проверки, прикладывайте скриншоты и формируйте PDF-отчёты.</p></article>
+      <article class="pl-feature"><div class="pl-feature-icon">✦</div><h3>AI и автоматизация</h3><p>Подключайте AI-инструменты и API тогда, когда они действительно нужны.</p></article>
+    </div>
+  </section>
+  <section class="pl-section">
+    <div class="pl-section-head"><div class="pl-kicker">Понятный маршрут</div><h2>От идеи проверки до результата</h2><p>Весь цикл тестирования последовательно отражён в TestRun.</p></div>
+    <div class="pl-steps">
+      <article class="pl-step"><b>01 · ПОДГОТОВЬТЕ</b><h3>Создайте проект и сценарий</h3><p>Соберите тест-кейсы, предусловия, шаги и тестовые данные.</p></article>
+      <article class="pl-step"><b>02 · ПРОВЕРЬТЕ</b><h3>Проведите тестовый прогон</h3><p>Выполните шаги, отметьте результат и добавьте комментарии или скриншоты.</p></article>
+      <article class="pl-step"><b>03 · ПРОАНАЛИЗИРУЙТЕ</b><h3>Изучите историю и отчёт</h3><p>Сравните результаты, найдите проблемные места и поделитесь отчётом.</p></article>
+    </div>
+  </section>
+  <section class="pl-section">
+    <div class="pl-bottom"><div><div class="pl-kicker">Начните знакомство</div><h2>Посмотрите, как устроено тестирование в TestRun</h2><p>Откройте демо и попробуйте рабочий процесс на подготовленных примерах.</p></div>
+      {% if config.get('DEMO_MODE') %}
+        {% if current_user.is_authenticated %}<a class="btn btn-success btn-lg" href="{{ url_for('main.dashboard') }}">Открыть демо <span aria-hidden="true">→</span></a>
+        {% else %}<form action="{{ url_for('demo.start') }}" method="post" class="m-0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-success btn-lg">Начать демо <span aria-hidden="true">→</span></button></form>{% endif %}
+      {% else %}
+        {% if config.get('PUBLIC_DEMO_URL') %}<a class="btn btn-success btn-lg" href="{{ config.get('PUBLIC_DEMO_URL') }}">Открыть демо <span aria-hidden="true">→</span></a>{% endif %}
+      {% endif %}
+    </div>
+  </section>
+  <footer class="pl-footer">TestRun · Управление тестированием от тест-кейса до отчёта.</footer>
 </div>
 {% endblock %}

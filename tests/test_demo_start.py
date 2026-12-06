@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app, db
 from app.demo_sessions import get_active_demo_session
-from app.models import DemoSession, DemoStartAttempt, Project, TestCase, TestStep, TestStepScreenshot, User
+from app.models import DemoSession, DemoStartAttempt, Project, TestCase, TestStep, TestStepScreenshot, TestRun, StepRun, User
 
 
 @pytest.fixture()
@@ -111,6 +111,71 @@ def test_two_visitors_receive_separate_demo_workspaces(demo_app, monkeypatch):
         f"/test-step-screenshots/{screenshot_id}"
     )
     assert foreign_screenshot.status_code == 404
+
+
+def test_demo_seed_provides_dashboard_status_filters(demo_app, monkeypatch):
+    client = demo_app.test_client()
+    assert _start_demo(client, monkeypatch).status_code == 302
+
+    with demo_app.app_context():
+        with client.session_transaction() as browser_session:
+            user_id = int(browser_session["_user_id"])
+        runs = TestRun.query.filter_by(user_id=user_id).all()
+        assert {run.status for run in runs} == {"PASS", "FAIL", "SKIP"}
+        assert len(runs) == 3
+        assert StepRun.query.join(TestRun).filter(TestRun.user_id == user_id).count() == 9
+        step_statuses = {
+            run.status: [step.status for step in run.step_runs]
+            for run in runs
+        }
+        assert step_statuses == {
+            "PASS": ["PASS", "PASS", "PASS"],
+            "FAIL": ["PASS", "FAIL", "PASS"],
+            "SKIP": ["PASS", "SKIP", "SKIP"],
+        }
+
+    demo_comments = {
+        "PASS": "Демонстрационный успешный прогон",
+        "FAIL": "Демонстрационный прогон с ошибкой",
+        "SKIP": "Демонстрационный частично пропущенный прогон",
+    }
+    for status, expected_comment in demo_comments.items():
+        response = client.get(f"/dashboard?status={status}")
+        assert response.status_code == 200
+        assert expected_comment.encode("utf-8") in response.data
+        # A working filter must exclude runs with the other statuses, not merely
+        # keep the selected run somewhere on the page.
+        for other_status, other_comment in demo_comments.items():
+            if other_status != status:
+                assert other_comment.encode("utf-8") not in response.data
+    all_runs = client.get("/dashboard")
+    assert all_runs.status_code == 200
+    assert "Демонстрационный успешный прогон".encode("utf-8") in all_runs.data
+    assert "Демонстрационный прогон с ошибкой".encode("utf-8") in all_runs.data
+    assert "Демонстрационный частично пропущенный прогон".encode("utf-8") in all_runs.data
+
+
+def test_demo_feature_pages_are_available_but_sensitive_settings_stay_blocked(demo_app, monkeypatch):
+    client = demo_app.test_client()
+    assert _start_demo(client, monkeypatch).status_code == 302
+
+    for path in [
+        "/demo/feature-info/api-tokens",
+        "/demo/feature-info/ai-credentials",
+    ]:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "Вернуться в демо".encode("utf-8") in response.data
+
+    assert client.get("/settings/api").status_code == 404
+    assert client.get("/settings/ai-credentials").status_code == 404
+    assert client.post("/settings/api/create").status_code == 404
+
+
+def test_demo_landing_links_to_real_account_login(demo_app):
+    response = demo_app.test_client().get("/")
+    assert response.status_code == 200
+    assert b"https://testrun.pro/auth/login" in response.data
 
 
 def test_demo_start_requires_csrf(demo_app):
