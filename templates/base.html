@@ -14,6 +14,9 @@
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% if config.get('DEMO_MODE') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='demo-refresh.css') }}">
+    {% endif %}
 </head>
 <body>
     <nav class="navbar navbar-dark bg-dark app-navbar">
@@ -24,6 +27,12 @@
                         aria-controls="mainSidebar" aria-label="Открыть меню">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
+                {% if current_user.is_authenticated and config.get('DEMO_MODE') %}
+                <a class="demo-return-top" href="{{ url_for('main.dashboard') }}">
+                    <span aria-hidden="true">↗</span> В рабочую область демо
+                </a>
+                {% endif %}
 
                 {% if current_user.is_authenticated %}
                 <nav class="navbar-quick-links" aria-label="Быстрые ссылки">
@@ -122,6 +131,15 @@
     </div>
 
     <main class="container mt-4 app-content">
+        {% if config.get('DEMO_MODE') and current_user.is_authenticated %}
+        <div class="demo-context-bar">
+            <div class="demo-context-copy">
+                <span class="demo-context-dot"></span>
+                <span><strong>Демо-среда</strong><span class="demo-context-note"> Учебные данные · безопасный режим</span></span>
+            </div>
+            <a href="{{ url_for('main.dashboard') }}">К панели управления <span aria-hidden="true">→</span></a>
+        </div>
+        {% endif %}
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
                 <div class="alert alert-{{ category }}">{{ message }}</div>
