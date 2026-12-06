@@ -89,6 +89,10 @@
                 {% endif %}
 
                 <nav class="nav flex-column sidebar-nav">
+                    {% if config.get('DEMO_MODE') %}
+                    <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
+                       href="{{ url_for('main.index') }}">⌂ Главная демо</a>
+                    {% endif %}
                     <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
                        href="{{ url_for('main.dashboard') }}">📊 Dashboard</a>
                     <a class="nav-link {% if request.endpoint in ['main.projects', 'main.project_detail'] %}active{% endif %}"
