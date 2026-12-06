@@ -12,7 +12,7 @@ from sqlalchemy import func
 
 from app import db
 from app.demo_sessions import create_demo_identity
-from app.models import DemoStartAttempt, Project, TestCase, TestStep
+from app.models import DemoStartAttempt, Project, TestCase, TestStep, TestRun, StepRun
 
 demo_bp = Blueprint("demo", __name__)
 
@@ -64,11 +64,47 @@ def _seed_example(user_id):
     )
     db.session.add(case)
     db.session.flush()
-    db.session.add_all([
+    steps = [
         TestStep(test_case_id=case.id, position=1, action="Открыть страницу входа", expected_result="Отображается форма входа"),
         TestStep(test_case_id=case.id, position=2, action="Ввести корректные учётные данные", expected_result="Поля заполнены"),
         TestStep(test_case_id=case.id, position=3, action="Нажать «Войти»", expected_result="Открывается личный кабинет"),
-    ])
+    ]
+    db.session.add_all(steps)
+    db.session.flush()
+
+    # Give every new demo visitor meaningful dashboard data for all status filters.
+    demo_runs = [
+        ("PASS", "Демонстрационный успешный прогон", 2, ["PASS", "PASS", "PASS"]),
+        ("FAIL", "Демонстрационный прогон с ошибкой", 1, ["PASS", "FAIL", "PASS"]),
+        ("SKIP", "Демонстрационный частично пропущенный прогон", 0, ["PASS", "SKIP", "SKIP"]),
+    ]
+    for overall_status, comment, days_ago, step_statuses in demo_runs:
+        run = TestRun(
+            status=overall_status,
+            comment=comment,
+            timestamp=datetime.utcnow() - timedelta(days=days_ago),
+            test_case_id=case.id,
+            user_id=user_id,
+            source="manual",
+            duration_ms=4200,
+        )
+        db.session.add(run)
+        db.session.flush()
+        for step, step_status in zip(steps, step_statuses):
+            db.session.add(StepRun(
+                test_run_id=run.id,
+                test_step_id=step.id,
+                status=step_status,
+                step_text=step.action,
+                expected_result=step.expected_result or "",
+                actual_result=(
+                    "Результат соответствует ожиданию"
+                    if step_status == "PASS"
+                    else "Требуется дополнительная проверка"
+                    if step_status == "SKIP"
+                    else "Форма не отправилась после нажатия кнопки"
+                ),
+            ))
 
 
 
@@ -79,6 +115,45 @@ def support_info():
     if not current_app.config.get("DEMO_MODE", False):
         abort(404)
     return render_template("demo_support_info.html")
+
+
+@demo_bp.route("/demo/feature-info/<feature>", methods=["GET"])
+@login_required
+def feature_info(feature):
+    """Show safe read-only explanations for features disabled in the public demo."""
+    if not current_app.config.get("DEMO_MODE", False):
+        abort(404)
+
+    features = {
+        "api-tokens": {
+            "icon": "🔑",
+            "title": "API-токены",
+            "description": "API-токены позволяют внешним системам и автотестам безопасно передавать результаты проверок в TestRun.",
+            "points": [
+                "Создание отдельных токенов для интеграций.",
+                "Управление доступом и разрешениями.",
+                "Отзыв токена, когда интеграция больше не нужна.",
+            ],
+            "notice": "В публичном демо создание и управление API-токенами отключены. В полной версии раздел доступен владельцу аккаунта.",
+        },
+        "ai-credentials": {
+            "icon": "✦",
+            "title": "Настройка AI-ключа",
+            "description": "TestRun может использовать ваш собственный ключ Yandex AI Studio для подготовки черновиков тест-кейсов и автотестов.",
+            "points": [
+                "Вы сами подключаете ключ и Folder ID.",
+                "Ключ хранится в зашифрованном виде.",
+                "Сохранение ключа не запускает платный запрос.",
+                "Каждый запрос требует отдельного подтверждения и оплачивается на вашем аккаунте провайдера.",
+            ],
+            "notice": "В публичном демо подключение ключей и генерация отключены. Никакие AI-запросы и расходы не выполняются.",
+        },
+    }
+    selected_feature = features.get(feature)
+    if selected_feature is None:
+        abort(404)
+    return render_template("demo_feature_info.html", feature=selected_feature)
+
 
 @demo_bp.route("/demo/start", methods=["POST"])
 def start():
